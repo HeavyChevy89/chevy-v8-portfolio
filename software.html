@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body class="t-software">
+<div class="scene-bg" aria-hidden="true"><div data-scene="living-world"></div><div data-scene="planner"></div><div data-scene="site"></div></div>
 <nav class="top" aria-label="Site"><div class="wrap">
   <a class="home" href="index.html">Chevy Block</a>
   <a href="research.html">Research</a>
@@ -35,6 +36,23 @@
 .shots img{aspect-ratio:auto;object-fit:contain}
 .feat b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
 @media(max-width:560px){.app{grid-template-columns:1fr}.app img{width:88px;height:88px}}
+
+/* Scroll scenes: the background fades to match the project in view */
+.scene-bg{position:fixed;inset:0;z-index:-1;pointer-events:none}
+.scene-bg>div{position:absolute;inset:0;opacity:0;transition:opacity .9s ease}
+.scene-bg>div.on{opacity:1}
+.scene-bg [data-scene=living-world]{background:#211d16 url(assets/bg/topo.svg)}
+.scene-bg [data-scene=planner]{background:#1c3527 url(assets/bg/garden-wallpaper.svg)}
+.scene-bg [data-scene=site]{background-color:#0e2a42;background-image:linear-gradient(#18405e 1px,transparent 1px),linear-gradient(90deg,#18405e 1px,transparent 1px);background-size:34px 34px}
+@media (prefers-reduced-motion:reduce){.scene-bg>div{transition:none}}
+#living-world{--panel:#2a241b;--line:#5b4f3a;--deep:20,17,12}
+#planner{--panel:#1d3a2a;--line:#5d7d52;--deep:14,32,22;position:relative;padding-block:calc(clamp(36px,5vw,72px) + 34px);text-shadow:0 1px 3px rgba(0,0,0,.8)}
+#planner.band.alt{background:rgba(12,28,19,.34);border-block:0}
+@media(max-width:700px){#planner.band.alt{background:rgba(12,28,19,.6)}}
+#planner::before,#planner::after{content:"";position:absolute;left:0;right:0;height:34px;background:url(assets/bg/garden-border.svg) repeat-x}
+#planner::before{top:0}#planner::after{bottom:0}
+#planner figure,#planner .tag{text-shadow:none}
+#site{--deep:8,26,42;--line:#3e6e8e;--panel:#123553}
 </style>
 <section id="synapse" class="band alt"><div class="wrap">
   <div class="app">
@@ -105,5 +123,16 @@
   <a href="https://www.linkedin.com/in/chevy-block-03777321b">LinkedIn</a>
   <span>wcblock@memphis.edu</span>
 </div></footer>
+<script>
+// Fade in the background of whichever project section sits at the middle of the screen
+(()=>{const layers={};document.querySelectorAll('.scene-bg [data-scene]').forEach(l=>{layers[l.dataset.scene]=l});
+const secs=[...document.querySelectorAll('section[id]')];let cur=null,ticking=false;
+const pick=()=>{ticking=false;const mid=innerHeight*0.5;let id=null;
+for(const s of secs){const r=s.getBoundingClientRect();if(r.top<=mid&&r.bottom>mid){id=s.id;break}}
+if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)id=secs[secs.length-1].id;
+if(id===cur)return;if(cur&&layers[cur])layers[cur].classList.remove('on');if(id&&layers[id])layers[id].classList.add('on');cur=id};
+const ask=()=>{if(!ticking){ticking=true;requestAnimationFrame(pick)}};
+addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);pick();})();
+</script>
 </body>
 </html>
