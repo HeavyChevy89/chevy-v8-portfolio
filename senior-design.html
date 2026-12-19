@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
 </head>
-<body>
+<body class="t-fluid">
 <nav class="top" aria-label="Site"><div class="wrap">
   <a class="home" href="index.html">Chevy Block</a>
   <a href="research.html">Research</a>
@@ -22,7 +22,7 @@
 
 <style>
 .sd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
-.sd svg{width:100%;height:auto;border:1px solid var(--line);background:rgba(8,26,42,.6)}
+.sd svg{width:100%;height:auto;border:1px solid var(--line);background:rgba(var(--deep),.6)}
 .sd svg text{font:13px 'Archivo',sans-serif;fill:#b9c4ca}
 @media(max-width:820px){.sd{grid-template-columns:1fr}}
 </style>
