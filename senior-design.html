@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Senior design project</title>
+<meta name="claude:search" content="A portfolio page about a biomedical engineering capstone: ChromaFlow, a passive inline urine sampler on a Foley catheter drainage line for catheter-associated urinary tract infection testing, with the design process and the author's own contributions such as a siphon cup and diaphragm check valve. Blueprint-blue engineering-drawing style page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<nav class="top" aria-label="Site"><div class="wrap">
+  <a class="home" href="index.html">Chevy Block</a>
+  <a href="research.html">Research</a>
+  <a href="senior-design.html" aria-current="page">Senior design</a>
+  <a href="software.html">Software</a>
+  <a href="mechanical.html">Mechanical</a>
+  <a href="v8/index.html">V8 engine</a>
+</div></nav>
+
+<style>
+.sd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.sd svg{width:100%;height:auto;border:1px solid var(--line);background:rgba(8,26,42,.6)}
+.sd svg text{font:13px 'Archivo',sans-serif;fill:#b9c4ca}
+@media(max-width:820px){.sd{grid-template-columns:1fr}}
+</style>
+<header class="band"><div class="wrap">
+  <p class="crumb"><a href="index.html">Home</a> / Senior design</p>
+  <div class="sd">
+    <div>
+      <h1>ChromaFlow: inline urine sampling for Foley catheters</h1>
+      <p class="lead">Six-person biomedical engineering capstone, University of Memphis, 2026–27.</p>
+      <p>Catheter-associated urinary tract infections (CAUTIs) are among the most common infections tied to hospital care. They are usually caught only after symptoms appear and a urine culture comes back.</p>
+      <p>ChromaFlow sits on a Foley catheter’s drainage line, between the catheter and the bag. Urine passes a one-way diaphragm valve into a small cup and is held against a color-changing sensor. When the cup fills to the top of its siphon stem, it empties itself into the bag, with no power and no moving parts in the main flow path. Four overflow channels keep urine draining if the siphon fails, and the drainage system stays closed.</p>
+    </div>
+    <figure><img src="assets/photos/cauti-hold.jpg" alt="Cutaway of the device with urine collecting in the cup"><figcaption>Cutaway from the design animation: urine collecting in the cup during the hold phase.</figcaption></figure>
+  </div>
+</div></header>
+
+<section class="band alt"><div class="wrap">
+  <h2>See the device work, including when things go wrong</h2>
+  <div class="feature">
+    <video controls muted playsinline preload="metadata" poster="assets/video/cauti-siphon-animation.jpg" src="assets/video/cauti-siphon-animation.mp4" aria-label="Animation of the siphon device: assembly, normal cycle and failure conditions"></video>
+    <ul class="ticks" style="margin:0">
+      <li><strong>Normal cycle:</strong> inflow opens the diaphragm check valve, urine fills the cup and holds over the sensor zone, then the siphon drains it to the bag.</li>
+      <li><strong>Tilt:</strong> up to roughly 22° from vertical the siphon keeps cycling. From there to 90°, urine drains continuously through the four overflow channels. Past 90°, the diaphragm valve seals so nothing flows back toward the patient.</li>
+      <li><strong>Low inflow:</strong> if the siphon doesn’t prime, urine trickles over the crest and down the stem. Drainage stays open, but the cup no longer empties in batches. This is the main risk we still have to test.</li>
+      <li><strong>Clogs:</strong> with some channels clogged it drains more slowly but keeps cycling; with all three plugged, the overflow channels keep drainage open.</li>
+    </ul>
+  </div>
+  <p class="dim">A 2.5-minute animation I made of the selected design. Its angle labels are earlier estimates. The report’s estimate for the current cup is about 22°, and tilt testing will confirm it.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>How we got to one design</h2>
+  <div class="steps">
+    <div><b>Need</b>Problem and need statement</div>
+    <div><b>Objectives</b>Objectives tree: detection, safety, reach</div>
+    <div><b>Concepts</b>Morphological chart and 6-3-5 brainstorming</div>
+    <div><b>Screening</b>Three rounds of the Pugh method</div>
+    <div><b>Selection</b>Siphon cup chosen from four concepts</div>
+    <div><b>Analysis</b>Engineering analysis and prototype</div>
+  </div>
+  <div class="grid four">
+    <div class="panel"><h3>Siphon cup with check valve</h3><p class="dim">Passive siphon cup, a diaphragm check valve and four overflow channels. <strong style="color:var(--cu2)">Selected.</strong></p></div>
+    <div class="panel"><h3>Trapdoor chamber</h3><p class="dim">A hinged door that holds, then releases, the sample.</p></div>
+    <div class="panel"><h3>Electronic ball valve</h3><p class="dim">A timed, powered valve to hold and release.</p></div>
+    <div class="panel"><h3>Helical sensor path</h3><p class="dim">A long spiral path that slows the flow past a sensor.</p></div>
+  </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2>What I contributed</h2>
+  <div class="mine">
+    <h3>Designed the siphon cup (“greedy cup”) and built the first prototype</h3>
+    <p>It works like a Pythagorean cup: it fills to the crest of a central stem, then siphons itself down and resets. My cup-and-straw prototype drained water on its own, which showed the principle. In a slow drip test it trickled instead of emptying in batches, because the corrugated straw slowed the flow and trapped air. The team selected the siphon cup as the primary design; it scored highest of the four concepts, 3.70 out of 5.</p>
+  </div>
+  <h3>From a cup and a straw to CAD</h3>
+  <div class="gal tall" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr))">
+    <figure><a href="assets/photos/proto-coiled.jpg"><img src="assets/photos/proto-coiled.jpg" alt="Proof of concept: a flexible straw through the bottom of a cup forms the siphon" loading="lazy"></a><figcaption>Proof of concept: a flexible straw through the bottom of a cup forms the siphon</figcaption></figure>
+    <figure><a href="assets/photos/proto-side.jpg"><img src="assets/photos/proto-side.jpg" alt="The cup fills until the water reaches the top of the siphon" loading="lazy"></a><figcaption>The cup fills until the water reaches the top of the siphon</figcaption></figure>
+    <figure><a href="assets/photos/proto-draining.jpg"><img src="assets/photos/proto-draining.jpg" alt="At the crest, the siphon drains the whole cup at once" loading="lazy"></a><figcaption>At the crest, the siphon drains the whole cup at once</figcaption></figure>
+    <figure><a href="assets/photos/cad-section-valve.jpg"><img src="assets/photos/cad-section-valve.jpg" alt="CAD section of the cap, with the diaphragm check valve in orange" loading="lazy"></a><figcaption>CAD section of the cap, with the diaphragm check valve in orange</figcaption></figure>
+    <figure><a href="assets/photos/cad-section-cup.jpg"><img src="assets/photos/cad-section-cup.jpg" alt="CAD section of the cup, stem and overflow channels" loading="lazy"></a><figcaption>CAD section of the cup, stem and overflow channels</figcaption></figure>
+  </div>
+  <div class="feature"><div>
+  <ul class="ticks" style="margin-top:0">
+    <li><strong>CAD:</strong> modeled the device’s six parts in Siemens NX: the cap, the diaphragm check valve, the cup with its four overflow channels, the three-channel siphon stem and two O-rings.</li>
+    <li><strong>Animations:</strong> made the design animations, including the 2.5-minute walkthrough above. Frames from them are the device figures in the final report and presentation.</li>
+    <li><strong>Calculations:</strong> did the engineering analysis: cup and siphon volumes, fill time, tilt limits, drain rate from the energy equation (about 11 to 18 mL/s once primed), and the diaphragm’s stress and deflection using beam and plate theory. I also wrote a separate 15-page thin-plate analysis of the check-valve diaphragm.</li>
+    <li><strong>Final report:</strong> wrote Section 4 (alternatives and design selection) and Section 5 (the selected design and its engineering analysis), pages 49 to 102 of the report.</li>
+    <li><strong>Presentation and deliverables:</strong> the market slides for the needs specification, plus my problem statement and objectives tree.</li>
+  </ul>
+  </div><figure><a href="assets/photos/cad-assembly.jpg"><img src="assets/photos/cad-assembly.jpg" alt="CAD model of the assembled device with its parts labeled" loading="lazy"></a><figcaption>My CAD model of the assembled device</figcaption></figure></div>
+  <h3>Where it stands</h3>
+  <p>The work so far gives us the concept and a plan to develop it. It does not yet show that the device can detect infections. Next semester we resize the cup from about 284 mL to about 15 mL at the crest, for a 15-minute hold at typical adult urine output. We also bench-test low-flow priming with a syringe pump, and test for leaks, backflow and tilt. The sensor itself is still being selected; our device collects, holds and releases the urine. The project continues through spring 2027.</p>
+  <div class="next"><a href="research.html">← Research</a><a href="software.html">Software →</a></div>
+</div></section>
+
+<footer class="site"><div class="wrap">
+  <span>William Chevy Block · University of Memphis</span>
+  <a href="https://www.linkedin.com/in/chevy-block-03777321b">LinkedIn</a>
+  <span>wcblock@memphis.edu</span>
+</div></footer>
+</body>
+</html>

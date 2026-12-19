@@ -2,299 +2,118 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>V8 Engine — Full CAD Design | Chevy Block</title>
-<meta property="og:title" content="V8 Engine — Full CAD Design | Chevy Block">
-<meta property="og:description" content="A 90° V8 with a cross-plane crank and 4-valve SOHC valvetrain, modeled from scratch in Siemens NX — block, heads, crank, and valvetrain designed as a complete assembly.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chevy Block portfolio</title>
+<meta name="claude:search" content="A personal engineering portfolio website with a home page and separate pages for biomaterials research, a senior design medical device, software projects, metal fabrication and mechanical work, and a V8 engine CAD design. Blueprint-blue pages with a grid background and copper accents, like an engineering drawing set.">
+<meta name="description" content="Biomedical engineering student, biomaterials researcher and fabricator. Research, senior design, software, metal work and a from-scratch V8 engine design.">
+<meta property="og:title" content="William Chevy Block, portfolio">
+<meta property="og:description" content="Biomedical engineering, biomaterials research, software and fabrication projects.">
 <meta property="og:image" content="https://heavychevy89.github.io/chevy-v8-portfolio/assets/render-1.jpg">
-<meta property="og:url" content="https://heavychevy89.github.io/chevy-v8-portfolio/">
-<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Archivo:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --blue-deep: #0E2A42;
-    --blue-line: #3E6E8E;
-    --blue-line-soft: #2A5470;
-    --paper: #EDEFEF;
-    --paper-dim: #B9C4CA;
-    --copper-light: #E3A46B;
-  }
-  *{box-sizing:border-box;}
-  body{
-    margin:0;
-    background:var(--blue-deep);
-    background-image:
-      linear-gradient(var(--blue-line-soft) 1px, transparent 1px),
-      linear-gradient(90deg, var(--blue-line-soft) 1px, transparent 1px);
-    background-size: 34px 34px;
-    color:var(--paper);
-    font-family:'Archivo', sans-serif;
-    line-height:1.6;
-  }
-  .wrap{max-width:900px;margin:0 auto;padding:64px 32px 96px;}
-  .eyebrow{
-    font-family:'IBM Plex Mono', monospace;
-    font-size:13px;
-    letter-spacing:1px;
-    color:var(--copper-light);
-    margin:0 0 10px;
-  }
-  h1{
-    font-size:44px;
-    font-weight:600;
-    margin:0 0 8px;
-    line-height:1.1;
-    max-width:640px;
-  }
-  .byline{
-    font-family:'IBM Plex Mono', monospace;
-    font-size:14px;
-    color:var(--paper-dim);
-    margin:0 0 32px;
-  }
-  .byline a{color:var(--copper-light);}
-  .hero{
-    width:100%;
-    aspect-ratio:16/10;
-    overflow:hidden;
-    border:1px solid var(--blue-line);
-    margin-bottom:40px;
-    background:#fff;
-  }
-  .hero img{width:100%;height:100%;object-fit:cover;display:block;}
-  .titleblock{
-    border:1px solid var(--blue-line);
-    background:rgba(255,255,255,0.02);
-    display:grid;
-    grid-template-columns:repeat(3,1fr);
-    margin-bottom:32px;
-  }
-  .titleblock div{
-    padding:16px 18px;
-    border-right:1px solid var(--blue-line);
-    border-bottom:1px solid var(--blue-line);
-  }
-  .titleblock div:nth-child(3n){border-right:none;}
-  .titleblock div:nth-last-child(-n+3){border-bottom:none;}
-  .titleblock label{
-    display:block;
-    font-family:'IBM Plex Mono', monospace;
-    font-size:11px;
-    letter-spacing:0.5px;
-    text-transform:uppercase;
-    color:var(--copper-light);
-    margin-bottom:6px;
-  }
-  .titleblock span{font-size:15px;color:var(--paper);}
-  .specsheet{
-    border:1px solid var(--blue-line);
-    background:rgba(255,255,255,0.02);
-    margin-bottom:56px;
-    font-family:'IBM Plex Mono', monospace;
-    font-size:13px;
-  }
-  .specsheet .row{
-    display:flex;
-    justify-content:space-between;
-    padding:10px 18px;
-    border-bottom:1px solid var(--blue-line-soft);
-  }
-  .specsheet .row:last-child{border-bottom:none;}
-  .specsheet .row span:first-child{color:var(--paper-dim);}
-  .specsheet .row span:last-child{color:var(--paper);text-align:right;}
-  .section-label{
-    font-family:'IBM Plex Mono', monospace;
-    font-size:12px;
-    letter-spacing:1px;
-    color:var(--copper-light);
-    border-bottom:1px solid var(--blue-line);
-    padding-bottom:10px;
-    margin:0 0 24px;
-  }
-  p.body-copy{
-    max-width:640px;
-    font-size:16px;
-    color:#D7DEE2;
-    margin:0 0 20px;
-  }
-  p.body-copy:last-of-type{margin-bottom:56px;}
-  .gallery{
-    display:grid;
-    grid-template-columns:repeat(2,1fr);
-    gap:16px;
-    margin-bottom:56px;
-  }
-  .plate{
-    border:1px solid var(--blue-line);
-    background:#fff;
-    overflow:hidden;
-  }
-  .plate img, .plate video{
-    width:100%;
-    aspect-ratio:4/3;
-    object-fit:cover;
-    display:block;
-  }
-  .plate.wide{grid-column:1 / -1;}
-  .plate.wide img, .plate.wide video{aspect-ratio:16/9;}
-  .plate.dwg img{aspect-ratio:3/2;object-fit:contain;background:#fff;}
-  .caption{
-    font-family:'IBM Plex Mono', monospace;
-    font-size:11px;
-    color:var(--paper-dim);
-    padding:10px 12px;
-    border-top:1px solid var(--blue-line);
-    background:var(--blue-deep);
-  }
-  .caption a{color:var(--copper-light);}
-  .footer{
-    border-top:1px solid var(--blue-line);
-    padding-top:24px;
-    display:flex;
-    justify-content:space-between;
-    flex-wrap:wrap;
-    gap:12px;
-    font-family:'IBM Plex Mono', monospace;
-    font-size:13px;
-    color:var(--paper-dim);
-  }
-  .footer a{color:var(--copper-light);text-decoration:none;}
-  @media (max-width:600px){
-    .titleblock{grid-template-columns:1fr 1fr;}
-    .titleblock div{border-bottom:1px solid var(--blue-line);}
-    .titleblock div:nth-child(3n){border-right:1px solid var(--blue-line);}
-    .titleblock div:nth-child(2n){border-right:none;}
-    .specsheet .row{flex-direction:column;gap:2px;}
-    .gallery{grid-template-columns:1fr;}
-    h1{font-size:32px;}
-  }
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
-<div class="wrap">
+<nav class="top" aria-label="Site"><div class="wrap">
+  <a class="home" href="index.html" aria-current="page">Chevy Block</a>
+  <a href="research.html">Research</a>
+  <a href="senior-design.html">Senior design</a>
+  <a href="software.html">Software</a>
+  <a href="mechanical.html">Mechanical</a>
+  <a href="v8/index.html">V8 engine</a>
+</div></nav>
 
-  <p class="eyebrow">Personal engineering project</p>
-  <h1>V8 engine — full CAD design</h1>
-  <p class="byline">By William "Chevy" Block &nbsp;·&nbsp; <a href="https://www.linkedin.com/in/chevy-block-03777321b">LinkedIn</a> &nbsp;·&nbsp; <a href="mailto:wcblock@memphis.edu">wcblock@memphis.edu</a></p>
-
-  <div class="hero">
-    <img src="assets/render-1.jpg" alt="Full V8 engine assembly rendered in Siemens NX, front three-quarter view">
-  </div>
-
-  <div class="titleblock">
-    <div><label>Design time</label><span>2 months</span></div>
-    <div><label>Software</label><span>Siemens NX</span></div>
-    <div><label>Status</label><span>Complete assembly</span></div>
-    <div><label>Configuration</label><span>90&deg; V8, cross-plane crank</span></div>
-    <div><label>Displacement</label><span>403 ci</span></div>
-    <div><label>Valvetrain</label><span>4-valve SOHC per bank</span></div>
-  </div>
-
-  <p class="section-label">Performance specifications</p>
-  <div class="specsheet">
-    <div class="row"><span>Firing order</span><span>1-3-7-2-6-5-4-8</span></div>
-    <div class="row"><span>Rev limit</span><span>9,500 rpm</span></div>
-    <div class="row"><span>Power band (target)</span><span>4,500&ndash;9,200 rpm</span></div>
-    <div class="row"><span>Induction</span><span>Individual throttle bodies (ITB)</span></div>
-    <div class="row"><span>Intake lobe</span><span>236&deg; duration &middot; 0.45 in lift</span></div>
-    <div class="row"><span>Exhaust lobe</span><span>238&deg; duration &middot; 0.45 in lift &middot; 110&deg; LSA</span></div>
-  </div>
-
-  <p class="section-label">Renders</p>
-  <div class="gallery">
-    <div class="plate">
-      <img src="assets/render-1.jpg" alt="Rendered V8 engine, front three-quarter view with materials applied">
-      <p class="caption">Front three-quarter, materials applied</p>
+<style>
+.banner{width:100%;border:1px solid var(--line);display:block;margin:0 0 clamp(20px,3vw,32px)}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:start}
+.intro h1 span{display:block;font-size:.5em;font-weight:500;color:var(--cu2);margin-top:10px;line-height:1.2}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 22px}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border:1px solid var(--cu);color:var(--ink);text-decoration:none;font-weight:500}
+.btn.solid{background:var(--cu);color:#14212c;border-color:var(--cu)}
+.btn:hover{background:var(--cu2);color:#14212c}
+@media(max-width:820px){.intro{grid-template-columns:1fr}}
+</style>
+<header class="band hero"><div class="wrap">
+  <img class="banner" src="assets/chibi-banner.jpg" alt="Chibi illustration of Chevy at a lab bench with a V8 engine, a microscope, biomaterial scaffolds and a University of Memphis laptop">
+  <div class="intro">
+    <div>
+      <h1>William Chevy Block<span>Biomedical engineer, researcher and builder</span></h1>
+      <div class="facts">
+        <span class="tag live">BS/MS Biomedical Engineering, MS Spring 2028</span>
+        <span class="tag">Minor in biology</span>
+        <span class="tag">Regulatory affairs certificate</span>
+        <span class="tag">Owner, Block’s Metal Art since 2022</span>
+      </div>
+      <div class="btns">
+        <a class="btn solid" href="#work">See my work</a>
+        <a class="btn" href="https://www.linkedin.com/in/chevy-block-03777321b">LinkedIn</a>
+      </div>
     </div>
-    <div class="plate">
-      <img src="assets/render-2.jpg" alt="Rendered V8 engine, head-on view showing both cylinder banks and valvetrain">
-      <p class="caption">Head-on view, both banks</p>
-    </div>
-    <div class="plate">
-      <img src="assets/render-3.jpg" alt="Rendered V8 engine, alternate three-quarter angle">
-      <p class="caption">Alternate three-quarter angle</p>
-    </div>
-    <div class="plate">
-      <img src="assets/exploded-head.jpg" alt="Exploded view of a cylinder head showing camshaft, valves, springs and retainers">
-      <p class="caption">Cylinder head, exploded &mdash; cam, valves, springs &amp; retainers</p>
-    </div>
-    <div class="plate wide">
-      <img src="assets/exploded-longblock.jpg" alt="Exploded and cutaway view of the full long block assembly">
-      <p class="caption">Full long block, exploded &amp; cutaway</p>
+    <div>
+      <p class="lead">I’m a biomedical engineering student in the accelerated BS/MS program at the University of Memphis. Before engineering school I spent more than ten years as a machinist, CNC operator and welder, and I still run my own fabrication shop.</p>
+      <p>Today I research chitosan biomaterials for bone regeneration in Dr. Joel Bumgardner’s lab. My long-term goal is patient-specific replacement tissue, and I’m working toward genome editing as the tool to get there. This site collects the things I’ve designed, built and coded along the way.</p>
     </div>
   </div>
+</div></header>
 
-  <p class="section-label">Formal drawings</p>
-  <div class="gallery">
-    <div class="plate dwg">
-      <a href="assets/dwg-cylinder-barrel.jpg" target="_blank" rel="noopener"><img src="assets/dwg-cylinder-barrel.jpg" alt="Dimensioned engineering drawing of the cylinder barrel with title block"></a>
-      <p class="caption">Cylinder barrel &mdash; <a href="assets/dwg-cylinder-barrel.jpg" target="_blank" rel="noopener">click to zoom</a></p>
-    </div>
-    <div class="plate dwg">
-      <a href="assets/dwg-throttle-body.jpg" target="_blank" rel="noopener"><img src="assets/dwg-throttle-body.jpg" alt="Dimensioned engineering drawing of the throttle body with title block"></a>
-      <p class="caption">Throttle body &mdash; <a href="assets/dwg-throttle-body.jpg" target="_blank" rel="noopener">click to zoom</a></p>
-    </div>
-    <div class="plate dwg wide">
-      <a href="assets/dwg-intake.jpg" target="_blank" rel="noopener"><img src="assets/dwg-intake.jpg" alt="Dimensioned engineering drawing of the intake manifold with title block"></a>
-      <p class="caption">Intake manifold &mdash; <a href="assets/dwg-intake.jpg" target="_blank" rel="noopener">click to zoom</a></p>
-    </div>
+<style>
+.cards{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.card{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);color:var(--ink);text-decoration:none}
+.card:hover{border-color:var(--cu)}
+.card .pic{height:190px;border-bottom:1px solid var(--line);display:grid;place-items:center;overflow:hidden;background:rgba(8,26,42,.55)}
+.card .pic.white{background:#fff}
+.card .pic img{width:100%;height:100%;object-fit:cover}
+.card .pic svg{width:72%;height:80%}
+.card .txt{padding:18px 20px 20px}
+.card .txt p{color:var(--dim);font-size:16px;margin:0 0 10px}
+.card .go{color:var(--cu2);font-weight:500;font-size:15px}
+.card.wide{grid-column:1/-1}
+@media(min-width:900px){.card.wide{flex-direction:row}.card.wide .pic{flex:1.2;height:auto;min-height:260px;border-bottom:0;border-right:1px solid var(--line)}.card.wide .txt{flex:1;align-self:center}}
+</style>
+<main id="work" class="band alt"><div class="wrap">
+  <h2>Five areas of work, one page each</h2>
+  <p class="dim">Each page explains what the project is, what I did, and where it stands now.</p>
+  <div class="cards">
+    <a class="card" href="research.html">
+      <div class="pic"><img src="assets/photos/poster-materials-day.jpg" alt="Chevy beside his chitosan research poster" style="object-position:50% 45%"></div><div hidden><svg viewBox="0 0 200 120" aria-hidden="true" fill="none" stroke-width="1.6"><g stroke="#e3a46b"><path d="M0 30C50 10 90 70 200 40"/><path d="M0 80C40 60 120 110 200 70"/><path d="M10 120C40 60 70 40 110 0"/><path d="M80 120C100 70 150 60 190 0"/></g><g stroke="#b9c4ca"><path d="M0 55C70 75 120 20 200 95"/><path d="M40 0C60 50 40 90 70 120"/><path d="M130 120C120 80 170 40 150 0"/><path d="M0 105C60 95 140 120 200 15"/></g></svg></div>
+      <div class="txt"><h3>Biomaterials research</h3><p>Fungal versus shrimp-derived chitosan membranes for guided bone regeneration.</p><span class="go">Research page →</span></div>
+    </a>
+    <a class="card" href="senior-design.html">
+      <div class="pic"><img src="assets/video/cauti-siphon-animation.jpg" alt="Cutaway animation frame of the siphon cup filling" style="object-position:50% 35%"></div><div hidden><svg viewBox="0 0 200 120" aria-hidden="true" fill="none" stroke-width="2"><path stroke="#b9c4ca" d="M10 20H70M10 28H70"/><path stroke="#edefef" d="M60 28V100Q60 110 70 110H120Q130 110 130 100V28"/><path stroke="#e3a46b" d="M115 102V40Q115 30 125 30H150Q160 30 160 40V112"/><path stroke="#e3a46b" stroke-dasharray="3 4" d="M64 70H126"/><path stroke="#b9c4ca" d="M150 112H195"/></svg></div>
+      <div class="txt"><h3>Senior design: catheter infection detection</h3><p>ChromaFlow, a passive inline urine sampler for catheter infection testing. I designed its siphon cup and did the CAD, animations and engineering analysis.</p><span class="go">Senior design page →</span></div>
+    </a>
+    <a class="card" href="software.html">
+      <div class="pic"><img src="assets/syn.png" alt="Syn the neuron, the Synapse Notes mascot" style="object-fit:contain;height:190px;padding:12px 0;box-sizing:border-box"></div>
+      <div class="txt"><h3>Software projects</h3><p>Synapse Notes, Project Living World, a land and garden planner, and this site.</p><span class="go">Software page →</span></div>
+    </a>
+    <a class="card" href="mechanical.html">
+      <div class="pic"><img src="assets/photos/sign-guitar.jpg" alt="Steel guitar-shaped sign in the shop" style="object-position:50% 72%"></div><div hidden><svg viewBox="0 0 200 120" aria-hidden="true" fill="none"><circle cx="78" cy="62" r="34" stroke="#e3a46b" stroke-width="12" stroke-dasharray="7 6"/><circle cx="78" cy="62" r="22" stroke="#e3a46b" stroke-width="2"/><circle cx="78" cy="62" r="7" stroke="#edefef" stroke-width="2"/><circle cx="140" cy="44" r="20" stroke="#b9c4ca" stroke-width="9" stroke-dasharray="5 5"/><circle cx="140" cy="44" r="5" stroke="#edefef" stroke-width="2"/></svg></div>
+      <div class="txt"><h3>Mechanical and metal work</h3><p>My fabrication business, custom drivetrain parts for a transmission swap, and electronics builds.</p><span class="go">Mechanical page →</span></div>
+    </a>
+    <a class="card wide" href="v8/index.html">
+      <div class="pic white"><img src="assets/render-1.jpg" alt="Rendered CAD model of the V8 engine"></div>
+      <div class="txt"><h3>V8 engine, full CAD design</h3><p>An all-original 403 ci, 90° V8 with a cross-plane crank and 4-valve SOHC heads, modeled from scratch in Siemens NX in two months.</p><span class="go">V8 engine page →</span></div>
+    </a>
   </div>
+</div></main>
 
-  <p class="section-label">Design process</p>
-  <div class="gallery">
-    <div class="plate wide">
-      <img src="assets/process-nx-assembly.jpg" alt="Siemens NX modeling session showing the short block assembly under construction, with separate part tabs for the head, block, oil pan, main caps, crank, and intake">
-      <p class="caption">Short block assembly under construction &mdash; block, heads, crank, main caps, oil pan, and intake were modeled as separate parts and brought together in one top-level assembly</p>
-    </div>
-    <div class="plate">
-      <img src="assets/sketch-water-jacket-layout.jpg" alt="Early water jacket assembly sketch showing the block's coolant passages">
-      <p class="caption">Early water jacket layout sketch &mdash; the block's coolant passages</p>
-    </div>
-    <div class="plate">
-      <img src="assets/sketch-water-jacket-dimensioned.jpg" alt="Dimensioned water jacket sketch with passage spacing and bolt pattern">
-      <p class="caption">Dimensioned water jacket sketch &mdash; passage spacing &amp; bolt pattern</p>
-    </div>
+<section class="band"><div class="wrap">
+  <h2>Teaching science to kids and peers</h2>
+  <p>As a STEM Ambassador since August 2025, I help 3rd- and 5th-grade science teachers turn big ideas into hands-on lessons. As a MemphiSTEM Peer Leader, I work with five other leaders to plan events for 35 scholarship students.</p>
+  <div class="gal">
+    <figure><a href="assets/photos/outreach-whiteboard.jpg"><img src="assets/photos/outreach-whiteboard.jpg" alt="Planning a rubber-band car lesson: turns of the band versus distance traveled" loading="lazy"></a><figcaption>Planning a rubber-band car lesson: turns of the band versus distance traveled</figcaption></figure>
+    <figure><a href="assets/photos/outreach-car-track.jpg"><img src="assets/photos/outreach-car-track.jpg" alt="The car on a measured track for the class experiment" loading="lazy"></a><figcaption>The car on a measured track for the class experiment</figcaption></figure>
+    <figure><a href="assets/photos/outreach-marshmallow.jpg"><img src="assets/photos/outreach-marshmallow.jpg" alt="Students building marshmallow-and-toothpick structures" loading="lazy"></a><figcaption>Students building marshmallow-and-toothpick structures</figcaption></figure>
+    <figure><video controls playsinline preload="none" poster="assets/video/snap-circuit-radio.jpg" src="assets/video/snap-circuit-radio.mp4"></video><figcaption>A Snap Circuits radio for a classroom demo</figcaption></figure>
   </div>
+</div></section>
 
-  <p class="section-label">Walkthrough</p>
-  <div class="gallery">
-    <div class="plate">
-      <video controls preload="metadata" src="assets/v8-clip-1.mp4"></video>
-      <p class="caption">Assembly walkthrough, clip 1</p>
-    </div>
-    <div class="plate">
-      <video controls preload="metadata" src="assets/v8-clip-2.mp4"></video>
-      <p class="caption">Assembly walkthrough, clip 2</p>
-    </div>
-  </div>
-
-  <p class="section-label">About this build</p>
-  <p class="body-copy">
-    The goal was an all-original concept engine, not a copy of an existing design: a 90&deg;
-    V8 with a cross-plane crank and a 4-valve SOHC valvetrain, built with performance in
-    mind &mdash; large head port volume, aggressive cam specs, and individual throttle bodies
-    for both throttle response and looks. The firing order (1-3-7-2-6-5-4-8) was chosen
-    specifically for better vibration balance versus the other options available on a
-    cross-plane V8. Every major system &mdash; block, heads, crank, main caps, oil pan, and
-    intake &mdash; was modeled as its own part file and brought together into one top-level
-    assembly, the way a real production engine is organized rather than as a single solid.
-  </p>
-  <p class="body-copy">
-    The hardest part of the whole project was the intake and exhaust porting on the cylinder
-    head &mdash; it took about two and a half weeks to make any real progress, plus another
-    week just deciding on the final port shape. Water pump, oil pump, and the hard tubing for
-    both systems are still on the to-do list. Going in, I only had a loose grasp of thermal
-    expansion in an engine context; coming out of it, I have a much better feel for realistic
-    allowances and tolerancing.
-  </p>
-
-  <div class="footer">
-    <span>Chevy Block — Biomedical Engineering, University of Memphis</span>
-    <a href="https://www.linkedin.com/in/chevy-block-03777321b">linkedin.com/in/chevy-block-03777321b</a>
-  </div>
-
-</div>
+<footer class="site"><div class="wrap">
+  <span>William Chevy Block · University of Memphis</span>
+  <a href="https://www.linkedin.com/in/chevy-block-03777321b">LinkedIn</a>
+  <span>wcblock@memphis.edu</span>
+</div></footer>
 </body>
 </html>
