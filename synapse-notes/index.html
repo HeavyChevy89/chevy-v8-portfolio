@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Synapse Notes — A Notes App for Classes, Research and the Lab | Chevy Block</title>
+<meta name="description" content="A Windows desktop app that turns short jots in class into full, linked notes, connects them across terms, and carries the same notes into research and the lab bench.">
+<meta property="og:title" content="Synapse Notes — A Notes App for Classes, Research and the Lab | Chevy Block">
+<meta property="og:description" content="Short jots in class become full, linked notes, with a source on every passage. Built for engineering school: quizzes, a lab notebook, design-project tools and parametric CAD in one app.">
+<meta property="og:image" content="https://heavychevy89.github.io/chevy-v8-portfolio/assets/synapse/poster.jpg">
+<meta property="og:url" content="https://heavychevy89.github.io/chevy-v8-portfolio/synapse-notes/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Archivo:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+  /* site.css caps paragraphs at 68ch; this page sets its own widths */
+  .wrap p{max-width:none}
+  /* Same blueprint look as the V8 page */
+  :root{
+    --blue-deep: #0E2A42;
+    --blue-line: #3E6E8E;
+    --blue-line-soft: #2A5470;
+    --paper: #EDEFEF;
+    --paper-dim: #B9C4CA;
+    --copper-light: #E3A46B;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--blue-deep);
+    background-image:
+      linear-gradient(var(--blue-line-soft) 1px, transparent 1px),
+      linear-gradient(90deg, var(--blue-line-soft) 1px, transparent 1px);
+    background-size: 34px 34px;
+    color:var(--paper);
+    font-family:'Archivo', sans-serif;
+    line-height:1.6;
+  }
+  .wrap{max-width:900px;margin:0 auto;padding:64px 32px 96px;}
+  .eyebrow{font-family:'IBM Plex Mono', monospace;font-size:13px;letter-spacing:1px;color:var(--copper-light);margin:0 0 10px;}
+  h1{font-size:44px;font-weight:600;margin:0 0 8px;line-height:1.1;max-width:700px;}
+  .byline{font-family:'IBM Plex Mono', monospace;font-size:14px;color:var(--paper-dim);margin:0 0 32px;}
+  .byline a{color:var(--copper-light);}
+  .hero{width:100%;aspect-ratio:16/9;overflow:hidden;border:1px solid var(--blue-line);background:#0b1f31;}
+  .hero video{width:100%;height:100%;display:block;object-fit:contain;background:#000;}
+  .hero-caption{font-family:'IBM Plex Mono', monospace;font-size:11px;color:var(--paper-dim);padding:10px 12px;border:1px solid var(--blue-line);border-top:none;background:var(--blue-deep);margin:0 0 40px;}
+  .hero-caption a{color:var(--copper-light);}
+  .titleblock{border:1px solid var(--blue-line);background:rgba(255,255,255,0.02);display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:32px;}
+  .titleblock div{padding:16px 18px;border-right:1px solid var(--blue-line);border-bottom:1px solid var(--blue-line);}
+  .titleblock div:nth-child(3n){border-right:none;}
+  .titleblock div:nth-last-child(-n+3){border-bottom:none;}
+  .titleblock label{display:block;font-family:'IBM Plex Mono', monospace;font-size:11px;letter-spacing:0.5px;text-transform:uppercase;color:var(--copper-light);margin-bottom:6px;}
+  .titleblock span{font-size:15px;color:var(--paper);}
+  .specsheet{border:1px solid var(--blue-line);background:rgba(255,255,255,0.02);margin-bottom:56px;font-family:'IBM Plex Mono', monospace;font-size:13px;}
+  .specsheet .row{display:flex;justify-content:space-between;gap:24px;padding:10px 18px;border-bottom:1px solid var(--blue-line-soft);}
+  .specsheet .row:last-child{border-bottom:none;}
+  .specsheet .row span:first-child{color:var(--paper-dim);white-space:nowrap;}
+  .specsheet .row span:last-child{color:var(--paper);text-align:right;}
+  .section-label{font-family:'IBM Plex Mono', monospace;font-size:12px;letter-spacing:1px;color:var(--copper-light);border-bottom:1px solid var(--blue-line);padding-bottom:10px;margin:0 0 24px;}
+  p.body-copy{max-width:640px;font-size:16px;color:#D7DEE2;margin:0 0 20px;}
+  p.body-copy.last{margin-bottom:56px;}
+  .gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:56px;}
+  .plate{border:1px solid var(--blue-line);background:#fff;overflow:hidden;}
+  .plate img, .plate video{width:100%;aspect-ratio:16/9;object-fit:cover;object-position:top left;display:block;}
+  .plate.wide{grid-column:1 / -1;}
+  .caption{font-family:'IBM Plex Mono', monospace;font-size:11px;color:var(--paper-dim);padding:10px 12px;border-top:1px solid var(--blue-line);background:var(--blue-deep);margin:0;}
+  .caption b{color:var(--paper);font-weight:500;}
+  .chapters{border:1px solid var(--blue-line);background:rgba(255,255,255,0.02);margin-bottom:56px;font-family:'IBM Plex Mono', monospace;font-size:13px;columns:2;column-gap:0;padding:8px 0;}
+  .chapters a{display:block;padding:6px 18px;color:var(--paper);text-decoration:none;break-inside:avoid;}
+  .chapters a:hover{background:rgba(227,164,107,0.12);}
+  .chapters a span{color:var(--copper-light);display:inline-block;width:52px;}
+  .footer{border-top:1px solid var(--blue-line);padding-top:24px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-family:'IBM Plex Mono', monospace;font-size:13px;color:var(--paper-dim);}
+  .footer a{color:var(--copper-light);text-decoration:none;}
+  @media (max-width:600px){
+    .titleblock{grid-template-columns:1fr 1fr;}
+    .titleblock div{border-bottom:1px solid var(--blue-line);}
+    .titleblock div:nth-child(3n){border-right:1px solid var(--blue-line);}
+    .titleblock div:nth-child(2n){border-right:none;}
+    .specsheet .row{flex-direction:column;gap:2px;}
+    .specsheet .row span:last-child{text-align:left;}
+    .gallery{grid-template-columns:1fr;}
+    .chapters{columns:1;}
+    h1{font-size:32px;}
+  }
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Site"><div class="wrap" style="max-width:1180px;padding:6px max(5vw,16px)">
+  <a class="home" href="../index.html">Chevy Block</a>
+  <a href="../research.html">Research</a>
+  <a href="../senior-design.html">Senior design</a>
+  <a href="../software.html" aria-current="page">Software</a>
+  <a href="../mechanical.html">Mechanical</a>
+  <a href="../v8/index.html">V8 engine</a>
+</div></nav>
+<div class="wrap">
+
+  <p class="crumb" style="margin:0 0 14px"><a href="../index.html">Home</a> / <a href="../software.html">Software</a> / Synapse Notes</p>
+  <p class="eyebrow">Personal software project</p>
+  <h1>Synapse Notes — one app for class notes, research and the lab bench</h1>
+  <p class="byline">By William Chevy Block &nbsp;·&nbsp; <a href="https://www.linkedin.com/in/chevy-block-03777321b">LinkedIn</a> &nbsp;·&nbsp; <a href="mailto:wcblock@memphis.edu">wcblock@memphis.edu</a></p>
+
+  <div class="hero">
+    <video controls preload="metadata" playsinline poster="../assets/synapse/poster.jpg" src="../assets/synapse/synapse-highlights.mp4"></video>
+  </div>
+  <p class="hero-caption">Synapse in under three minutes. <a href="#walkthrough">Full walkthrough with chapters (8:54) below</a> &nbsp;·&nbsp; Recorded on made-up demo notes; AI replies were scripted for the recording.</p>
+
+  <div class="titleblock">
+    <div><label>Platform</label><span>Windows desktop</span></div>
+    <div><label>Built with</label><span>Electron · JavaScript</span></div>
+    <div><label>Status</label><span>Version 0.2.52, in daily use</span></div>
+    <div><label>AI</label><span>Claude API, sources on every passage</span></div>
+    <div><label>Notes format</label><span>Plain Markdown folder</span></div>
+    <div><label>License</label><span>AGPL-3.0</span></div>
+  </div>
+
+  <p class="section-label">Build specifications</p>
+  <div class="specsheet">
+    <div class="row"><span>Source</span><span>~68,000 lines of JavaScript</span></div>
+    <div class="row"><span>Automated tests</span><span>545 unit tests &middot; 57 end-to-end UI runs (2,417 checks)</span></div>
+    <div class="row"><span>Releases</span><span>50+ versions since fall 2026, each with an installer and auto-update</span></div>
+    <div class="row"><span>Storage</span><span>Markdown + wikilinks; Obsidian opens the same folder</span></div>
+    <div class="row"><span>Safety rails</span><span>Typing saved before every AI call; replies checked before they touch a note</span></div>
+    <div class="row"><span>Engineering tools</span><span>Decision matrix, FMEA, Gantt, parametric CAD (STEP/STL)</span></div>
+  </div>
+
+  <p class="section-label" id="walkthrough">Full walkthrough &mdash; 16 chapters, 8:54</p>
+  <div class="hero" style="margin-bottom:0">
+    <video id="full" controls preload="metadata" playsinline poster="../assets/synapse/walkthrough-poster.jpg" src="../assets/synapse/synapse-walkthrough.mp4"></video>
+  </div>
+  <div class="chapters" style="border-top:none">
+    <a href="#walkthrough" data-t="4"><span>0:04</span>Today</a>
+    <a href="#walkthrough" data-t="28"><span>0:28</span>Taking notes in class</a>
+    <a href="#walkthrough" data-t="82"><span>1:22</span>End of class</a>
+    <a href="#walkthrough" data-t="115"><span>1:55</span>Links and the graph</a>
+    <a href="#walkthrough" data-t="164"><span>2:44</span>Past notes come back</a>
+    <a href="#walkthrough" data-t="216"><span>3:36</span>Ask Synapse</a>
+    <a href="#walkthrough" data-t="238"><span>3:58</span>Topic pages</a>
+    <a href="#walkthrough" data-t="259"><span>4:19</span>Quizzes</a>
+    <a href="#walkthrough" data-t="320"><span>5:20</span>Flashcards</a>
+    <a href="#walkthrough" data-t="341"><span>5:41</span>Mind maps</a>
+    <a href="#walkthrough" data-t="365"><span>6:05</span>Calendar and office hours</a>
+    <a href="#walkthrough" data-t="388"><span>6:28</span>Research and the lab notebook</a>
+    <a href="#walkthrough" data-t="421"><span>7:01</span>Design project tools</a>
+    <a href="#walkthrough" data-t="440"><span>7:20</span>Bench tools and figures</a>
+    <a href="#walkthrough" data-t="465"><span>7:45</span>Library and citations</a>
+    <a href="#walkthrough" data-t="492"><span>8:12</span>Code cells and CAD</a>
+  </div>
+
+  <p class="section-label">In the app</p>
+  <div class="gallery">
+    <div class="plate wide">
+      <img src="../assets/synapse/poster.jpg" alt="A lecture note being written from short jots, with the lecture slides open beside it">
+      <p class="caption"><b>In class.</b> Short jots on the right become full notes, each passage labeled with where it came from</p>
+    </div>
+    <div class="plate">
+      <img src="../assets/synapse/shot-graph.jpg" alt="Graph view of every class, note and concept, with links between terms">
+      <p class="caption"><b>Connections.</b> Every note, concept and class across two terms, grouped by class</p>
+    </div>
+    <div class="plate">
+      <img src="../assets/synapse/shot-quiz.jpg" alt="A quiz question written from lecture notes, with the quote that answers it">
+      <p class="caption"><b>Studying.</b> Quizzes written from your own notes, with the source quote</p>
+    </div>
+    <div class="plate">
+      <img src="../assets/synapse/shot-lab.jpg" alt="A lab protocol scaled to twelve samples, with step timers and checkboxes">
+      <p class="caption"><b>The lab.</b> A protocol scaled to twelve samples, with step timers</p>
+    </div>
+    <div class="plate">
+      <img src="../assets/synapse/shot-cad.jpg" alt="A parametric CAD plate in the 3D view beside its dimensions table">
+      <p class="caption"><b>Design.</b> A parametric CAD part driven by a dimensions table</p>
+    </div>
+  </div>
+
+  <p class="section-label">About this build</p>
+  <p class="body-copy">
+    I started Synapse because my notes from one class never showed up when another class
+    needed them. In biomedical engineering, the differential equations from one semester
+    become the viscoelastic models of the next, and the stats class turns into the figures
+    in a lab report. Synapse keeps every class in one linked folder of plain Markdown files.
+    You type short jots during lecture, and the AI writes them out into full notes, using the
+    slides and that class's own instructions. Every passage carries a label saying whether it
+    came from you, the slides, your other notes, or the AI's own knowledge, so nothing
+    unverified passes as fact.
+  </p>
+  <p class="body-copy">
+    From there it grew toward the rest of the week: quizzes and flashcards from your own notes,
+    a calendar with deadlines and office-hours prep, a Library for textbooks with citations,
+    and the tools I needed for research and lab work &mdash; a lab notebook, protocols that
+    scale to any number of samples, an inventory, design-project tools (decision matrix, FMEA,
+    schedules) and parametric CAD parts.
+  </p>
+  <p class="body-copy last">
+    I designed the features and the workflow, and built the code with Claude (Anthropic's AI)
+    as a pair programmer. Every version goes through the full automated test suite before it
+    ships. Next up is 0.3.0: an iPhone companion for capturing photos and jots in class and in
+    research meetings, synced straight to the desktop app.
+  </p>
+
+  <div class="footer">
+    <span>Chevy Block — Biomedical Engineering, University of Memphis</span>
+    <a href="https://github.com/HeavyChevy89">github.com/HeavyChevy89</a>
+  </div>
+
+</div>
+<script>
+  // chapter list jumps the full walkthrough to that chapter
+  document.querySelectorAll('.chapters a[data-t]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    const v = document.getElementById('full');
+    v.currentTime = Number(a.dataset.t);
+    v.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    v.play();
+  }));
+</script>
+</body>
+</html>

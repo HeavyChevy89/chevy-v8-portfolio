@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Software projects</title>
+<meta name="claude:search" content="A portfolio page of AI-assisted software projects: a Windows desktop note-taking app with linked notes and an AI note taker, a fantasy role-playing game with an offline local language model for characters and a population simulator, two land and garden planning tools, and a static portfolio website. Blueprint-blue engineering-drawing style page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<nav class="top" aria-label="Site"><div class="wrap">
+  <a class="home" href="index.html">Chevy Block</a>
+  <a href="research.html">Research</a>
+  <a href="senior-design.html">Senior design</a>
+  <a href="software.html" aria-current="page">Software</a>
+  <a href="mechanical.html">Mechanical</a>
+  <a href="v8/index.html">V8 engine</a>
+</div></nav>
+
+<header class="band"><div class="wrap">
+  <p class="crumb"><a href="index.html">Home</a> / Software</p>
+  <h1>Software I designed and built with AI as my pair programmer</h1>
+  <p class="lead">I write the requirements, make the design calls and test every release. Claude writes most of the code alongside me. Four projects, from a shipped desktop app to early prototypes.</p>
+  <p class="scroll" style="display:flex;gap:18px;flex-wrap:wrap;margin:0"><a href="#synapse">Synapse Notes</a><a href="#living-world">Project Living World</a><a href="#planner">Land and garden planner</a><a href="#site">This site</a></p>
+</div></header>
+
+<style>
+.app{display:grid;grid-template-columns:120px minmax(0,1fr);gap:24px;align-items:start}
+.app img{width:120px;height:120px}
+.feat{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));margin:18px 0 0}
+.feat div{border:1px solid var(--line);background:var(--panel);padding:16px 18px;font-size:16px;color:var(--dim)}
+.shots img{aspect-ratio:auto;object-fit:contain}
+.feat b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
+@media(max-width:560px){.app{grid-template-columns:1fr}.app img{width:88px;height:88px}}
+</style>
+<section id="synapse" class="band alt"><div class="wrap">
+  <div class="app">
+    <img src="assets/synapse-icon.png" alt="Synapse Notes app icon">
+    <div>
+      <h2>Synapse Notes</h2>
+      <p><span class="tag live">Version 0.2.52</span><span class="tag">Windows desktop app</span><span class="tag">Electron · JavaScript · Claude API</span></p>
+      <p class="lead">A desktop app for class notes that link to each other, with an AI note taker built in. I built it because I was already using a separate Claude project for every class and wanted one place that knows which class I’m in.</p>
+    </div>
+  </div>
+  <div class="feat">
+    <div><b>Linked notes</b>A plain folder of Markdown notes with [[wikilinks]], backlinks, search and a graph view. Obsidian can open the same folder.</div>
+    <div><b>Short jots in, full notes out</b>It knows the class schedule. I type a short jot during lecture, and the AI writes it out from that class’s slides and instructions.</div>
+    <div><b>Every passage shows its source</b>Each AI passage is labeled as my words, the slides, my other notes or AI knowledge. Anything from the AI alone is marked unverified.</div>
+    <div><b>Nothing gets lost</b>Typing is saved before any AI call, every reply is checked before it touches a note, and a backup is made before every AI change.</div>
+    <div><b>Daily synopsis</b>An end-of-day page with each class’s takeaways, open questions, self-check questions and what’s due next week.</div>
+    <div><b>Science and design tools</b>Lab bench calculators, Punnett squares and pedigrees, decision matrices, FMEA and requirements tracing for design projects.</div>
+  </div>
+  <p class="dim" style="margin-top:18px">It also has a library for textbooks and papers with citations, a Word, Excel and PowerPoint side panel, self-study sessions for next term’s classes, and automatic updates from GitHub releases. 545 automated tests cover it. The source is private for now.</p>
+  <h3 style="margin-top:28px">See it in action</h3>
+  <div class="feature" style="margin-bottom:0">
+    <video controls playsinline preload="metadata" poster="assets/synapse/poster.jpg" src="assets/synapse/synapse-highlights.mp4" aria-label="Synapse Notes 0.2.52 highlights video"></video>
+    <div>
+      <p>Synapse in under three minutes, recorded at version 0.2.52 on made-up demo notes. The AI replies were scripted for the recording.</p>
+      <p style="margin-bottom:0"><a href="synapse-notes/index.html"><strong>Full Synapse page →</strong></a><br><span class="dim">The 8:54 walkthrough with 16 chapters, build specs and screenshots.</span></p>
+    </div>
+  </div>
+</div></section>
+
+<section id="living-world" class="band"><div class="wrap">
+  <h2>Project Living World</h2>
+  <p><span class="tag live">In progress</span><span class="tag">Python · Ollama · Gemma 3 4B · planned Unreal Engine 5</span></p>
+  <p class="lead">A solo open-world fantasy RPG where the townspeople talk using a language model that runs offline on my own PC, free and local.</p>
+  <div class="grid">
+    <div class="panel"><h3>The model proposes, the code decides</h3><p class="dim">Each line a character says passes through a classifier, an action validator and a dialogue guard. The world state file is the only source of truth, so a character can never invent a payment or claim a job is done when it isn’t.</p></div>
+    <div class="panel"><h3>WorldSim</h3><p class="dim">A population simulator for the wider world, written in standard-library Python. Settlements gain and lose people with harvests, danger and jobs, and a food-trade system is planned next.</p></div>
+    <div class="panel"><h3>How I work on it</h3><p class="dim">One step at a time, with a backup and a version number on every change, and no step called done until its real test passes on the live model.</p></div>
+  </div>
+</div></section>
+
+<section id="planner" class="band alt"><div class="wrap">
+  <h2>Land and garden planner</h2>
+  <p><span class="tag live">Working prototypes</span><span class="tag">Built December 2026</span></p>
+  <p>Two browser tools for planning my own land.</p>
+  <ul>
+    <li><b>Garden planner:</b> I draw raised beds and plots to scale, and the crops space themselves. It steps through the months, gives Mississippi planting dates, warns about crop rotation and plant neighbors, and plans the fence, timed drip watering and tower growers, with parts and shopping lists.</li>
+    <li><b>Tree planting planner:</b> works over an aerial picture of the field. I pick a tree, set the spacing and row direction, and mark what is already there, like the woods and buildings. It maps hours of sun and shadows, then writes a row-by-row stake sheet to measure out with a tape.</li>
+  </ul>
+  <p>Next on the list: using my phone’s camera to guide me to each planting point.</p>
+  <div class="gal wide shots">
+    <figure><a href="assets/photos/planner-garden.png"><img src="assets/photos/planner-garden.png" alt="Garden planner: beds drawn to scale, with the crops to plant in May" loading="lazy"></a><figcaption>Garden planner: beds drawn to scale, with the crops to plant in May</figcaption></figure>
+    <figure><a href="assets/photos/planner-calendar.png"><img src="assets/photos/planner-calendar.png" alt="Planting calendar for the month and the whole year" loading="lazy"></a><figcaption>Planting calendar for the month and the whole year</figcaption></figure>
+    <figure><a href="assets/photos/planner-tree-sun.png"><img src="assets/photos/planner-tree-sun.png" alt="Tree planner: hours of direct sun across the field, April to September" loading="lazy"></a><figcaption>Tree planner: hours of direct sun across the field, April to September</figcaption></figure>
+    <figure><a href="assets/photos/planner-tree-stakes.png"><img src="assets/photos/planner-tree-stakes.png" alt="Stake sheet: tape measurements for laying out each row" loading="lazy"></a><figcaption>Stake sheet: tape measurements for laying out each row</figcaption></figure>
+  </div>
+  <p class="note" style="font-size:14px;color:var(--dim)">These show the planners’ sample layouts. In the tree planner, a blank background stands in for the aerial picture of my land.</p>
+</div></section>
+
+<section id="site" class="band"><div class="wrap">
+  <h2>This site</h2>
+  <p><span class="tag">HTML · CSS · GitHub Pages</span></p>
+  <p>It started in September 2026 as a single page for my V8 engine and grew into this portfolio. Each page is plain HTML and CSS with no build step, so it loads fast and is easy to update.</p>
+  <div class="next"><a href="senior-design.html">← Senior design</a><a href="mechanical.html">Mechanical →</a></div>
+</div></section>
+
+<footer class="site"><div class="wrap">
+  <span>William Chevy Block · University of Memphis</span>
+  <a href="https://www.linkedin.com/in/chevy-block-03777321b">LinkedIn</a>
+  <span>wcblock@memphis.edu</span>
+</div></footer>
+</body>
+</html>
