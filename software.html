@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Software projects</title>
-<meta name="claude:search" content="A portfolio page of AI-assisted software projects: a Windows desktop note-taking app with linked notes and an AI note taker, a fantasy role-playing game with an offline local language model for characters and a population simulator, two land and garden planning tools, and a static portfolio website. Blueprint-blue engineering-drawing style page.">
+<meta name="claude:search" content="A portfolio page of AI-assisted software projects: a Windows desktop note-taking app with linked notes and an AI note taker, a fantasy role-playing game with an offline local language model for characters and a population simulator, a sci-fi shooter playable in the browser, two land and garden planning tools, and a static portfolio website. Blueprint-blue engineering-drawing style page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body class="t-software">
-<div class="scene-bg" aria-hidden="true"><div data-scene="living-world"></div><div data-scene="planner"></div><div data-scene="site"></div></div>
+<div class="scene-bg" aria-hidden="true"><div data-scene="ringfall"></div><div data-scene="living-world"></div><div data-scene="planner"></div><div data-scene="site"></div></div>
 <nav class="top" aria-label="Site"><div class="wrap">
   <a class="home" href="index.html">Chevy Block</a>
   <a href="research.html">Research</a>
@@ -24,8 +24,8 @@
 <header class="band"><div class="wrap">
   <p class="crumb"><a href="index.html">Home</a> / Software</p>
   <h1>Software I designed and built with AI as my pair programmer</h1>
-  <p class="lead">I write the requirements, make the design calls and test every release. Claude writes most of the code alongside me. I also use Google’s Gemini for Synapse’s automatic video notes, and ChatGPT, in its app rather than through the API, for image generation. Four projects, from a shipped desktop app to early prototypes.</p>
-  <p class="scroll" style="display:flex;gap:18px;flex-wrap:wrap;margin:0"><a href="#synapse">Synapse Notes</a><a href="#living-world">Project Living World</a><a href="#planner">Land and garden planner</a><a href="#site">This site</a></p>
+  <p class="lead">I write the requirements, make the design calls and test every release. Claude writes most of the code alongside me. I also use Google’s Gemini for Synapse’s automatic video notes, and ChatGPT, in its app rather than through the API, for image generation. Five projects, from a shipped desktop app to early prototypes, including a game you can play right here.</p>
+  <p class="scroll" style="display:flex;gap:18px;flex-wrap:wrap;margin:0"><a href="#synapse">Synapse Notes</a><a href="#ringfall">Ringfall</a><a href="#living-world">Project Living World</a><a href="#planner">Land and garden planner</a><a href="#site">This site</a></p>
 </div></header>
 
 <style>
@@ -41,10 +41,14 @@
 .scene-bg{position:fixed;inset:0;z-index:-1;pointer-events:none}
 .scene-bg>div{position:absolute;inset:0;opacity:0;transition:opacity .9s ease}
 .scene-bg>div.on{opacity:1}
+.scene-bg [data-scene=ringfall]{background:#081a1e linear-gradient(160deg,#12343a,#081a1e 45%,#050f12)}
 .scene-bg [data-scene=living-world]{background:#211d16 url(assets/bg/topo.svg)}
 .scene-bg [data-scene=planner]{background:#1c3527 url(assets/bg/garden-wallpaper.svg)}
 .scene-bg [data-scene=site]{background-color:#0e2a42;background-image:linear-gradient(#18405e 1px,transparent 1px),linear-gradient(90deg,#18405e 1px,transparent 1px);background-size:34px 34px}
 @media (prefers-reduced-motion:reduce){.scene-bg>div{transition:none}}
+#ringfall{--panel:#0d2529;--line:#2f5f63;--deep:6,24,27}
+.play{display:inline-flex;align-items:center;min-height:46px;padding:0 22px;background:var(--cu);color:#14212c;text-decoration:none;font-weight:600}
+.play:hover{background:var(--cu2);color:#14212c}
 #living-world{--panel:#2a241b;--line:#5b4f3a;--deep:20,17,12}
 #planner{--panel:#1d3a2a;--line:#5d7d52;--deep:14,32,22;position:relative;padding-block:calc(clamp(36px,5vw,72px) + 34px);text-shadow:0 1px 3px rgba(0,0,0,.8)}
 #planner.band.alt{background:rgba(12,28,19,.34);border-block:0}
@@ -80,6 +84,27 @@
       <p style="margin-bottom:0"><a href="synapse-notes/index.html"><strong>Full Synapse page →</strong></a><br><span class="dim">The 8:54 walkthrough with 16 chapters, build specs and screenshots.</span></p>
     </div>
   </div>
+</div></section>
+
+<section id="ringfall" class="band"><div class="wrap">
+  <h2>Ringfall</h2>
+  <p class="dim" style="font-size:15px;margin:-6px 0 12px">With sound effects from elevenlabs.io</p>
+  <p><span class="tag live">Playable now</span><span class="tag">Browser game</span><span class="tag">JavaScript · Three.js · WebGL</span></p>
+  <div class="feature">
+    <a href="games/ringfall/index.html"><img src="assets/ringfall/menu.jpg" style="height:auto" width="1600" height="900" alt="Ringfall title screen: a marshal in a worn white armored suit standing in a docking bay"></a>
+    <div>
+      <p class="lead">A first-person sci-fi shooter that runs in the browser. A mining ring has gone silent, and you are the marshal sent to find out why.</p>
+      <p>I started it as a test of how far Claude could take a game with very little input. Claude made the design decisions and wrote the code. I play each build, report what feels wrong, and set the look I want for the rooms, the machines and the suit.</p>
+      <p><a class="play" href="games/ringfall/index.html">Play Ringfall</a></p>
+      <p class="dim" style="margin-bottom:0">Needs a computer with a keyboard and mouse. If it runs slowly, choose Fast graphics in Settings.</p>
+    </div>
+  </div>
+  <div class="gal shots">
+    <figure><a href="assets/ringfall/dock.jpg"><img src="assets/ringfall/dock.jpg" alt="The docking bay, with a parked shuttle and a ringed planet outside" loading="lazy"></a><figcaption>Mission 1: the docking bay</figcaption></figure>
+    <figure><a href="assets/ringfall/pad.jpg"><img src="assets/ringfall/pad.jpg" alt="The outside of the station under a starry sky" loading="lazy"></a><figcaption>Mission 2: low gravity on the outer hull</figcaption></figure>
+    <figure><a href="assets/ringfall/hall.jpg"><img src="assets/ringfall/hall.jpg" alt="A dark transit hall lit by ceiling lamps" loading="lazy"></a><figcaption>Mission 2: the transit hall</figcaption></figure>
+  </div>
+  <p class="dim" style="margin-bottom:0">Three short missions and seven weapons. The 3D models, textures and music are made in code. The gun, reload and dash sounds are my own ElevenLabs sound effects mixed with layers made in code. Sound effects: <a href="https://elevenlabs.io">elevenlabs.io</a>.</p>
 </div></section>
 
 <section id="living-world" class="band"><div class="wrap">
