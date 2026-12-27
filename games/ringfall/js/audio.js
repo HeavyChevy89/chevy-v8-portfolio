@@ -1,35 +1,21 @@
 // audio.js — sound effects and music, played with the Web Audio API.
 //
-// The guns, the pump, the magazines, the bolts and the dash are recordings (samples.js, cut from the four
-// recordings Chevy supplied) with a science-fiction layer made from them and added on top: a ringing filter that
-// sweeps through the recording, plus arcs, power tones and low drops. Settings has a slider for how much of that
-// layer is heard, and a switch back to the fully synthesised sounds. Everything else is synthesised here.
+// The guns, the pump, the magazines, the bolts and the dash are finished mixes (mixes.js) of recorded sound effects
+// made with elevenlabs.io and synthesised layers. Settings can switch to fully synthesised sounds.
 //
 // Sound effects are built from layers (a crack, a body, a low thump, a tail) through a saturator and a
 // generated room reverb, so guns hit hard and ring in the hall. Music is a small step sequencer with its own
 // drum, bass, pluck, pad and lead voices, playing written tracks: a menu theme, one track per mission (a calm
 // layer for exploring and a driving layer that comes in with combat), and a faster one for bosses and hold-outs.
 import { G } from './state.js';
-import { SAMPLES } from './samples.js';
+import { INDEX, MIXES } from './mixes.js';
 
-// The recordings are WAV files written out as text. Read each one into plain numbers, once.
-function readWav(b64) {
-  const s = atob(b64), n = s.length, u = new Uint8Array(n);
-  for (let i = 0; i < n; i++) u[i] = s.charCodeAt(i);
-  const v = new DataView(u.buffer);
-  let p = 12, rate = 48000;
-  while (p + 8 <= n) {
-    const id = s.slice(p, p + 4), len = v.getUint32(p + 4, true);
-    if (id === 'fmt ') rate = v.getUint32(p + 12, true);
-    if (id === 'data') { const out = new Float32Array(len >> 1); for (let i = 0; i < out.length; i++) out[i] = v.getInt16(p + 8 + i * 2, true) / 32768; return { rate, data: out }; }
-    p += 8 + len + (len & 1);
-  }
-  throw new Error('not a WAV file');
-}
+// The mixes are 16-bit numbers written out as text. Read them once.
 let PCM = null;
-function recordings() {
-  if (!PCM) { PCM = {}; try { for (const k of Object.keys(SAMPLES)) PCM[k] = readWav(SAMPLES[k]); } catch (e) { PCM = {}; console.warn('Recorded sounds could not be read; using the synthesised ones.', e); } }
-  return PCM;
+function readMixes() {
+  const s = atob(MIXES), u = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+  return new Int16Array(u.buffer);
 }
 
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -217,126 +203,20 @@ function makeEngine(ctx) {
     return pre;
   }
 
-  // ---- recordings ----
-  const SMP = {};
-  for (const [k, w] of Object.entries(recordings())) { const b = ctx.createBuffer(1, w.data.length, w.rate); b.getChannelData(0).set(w.data); SMP[k] = b; }
-  // Play a recording. o: rate (speed, which is also pitch), vary (random change of rate, 0.03 = 3%), v (level),
-  // off (start this far in, seconds of the recording), dur (seconds of the recording to play), rel (fade-out, seconds heard),
-  // hp / lp (cut below / above this frequency), room (share sent to the reverb), drop (sci-fi: the sound starts this much
-  // higher and falls to its own pitch in 0.06 s, scaled by the slider). Returns the node the sound leaves by.
-  function smp(d, t, name, o = {}) {
-    const s = ctx.createBufferSource(), g = ctx.createGain(), buf = SMP[name];
-    const rate = (o.rate || 1) * (1 + (Math.random() * 2 - 1) * (o.vary ?? 0.03)), off = o.off || 0, v = o.v ?? 1;
-    const len = Math.min(o.dur || 99, buf.duration - off) / rate;
-    s.buffer = buf; s.playbackRate.value = rate;
-    if (o.drop && sci()) { s.playbackRate.setValueAtTime(rate * (1 + o.drop * sci()), t); s.playbackRate.exponentialRampToValueAtTime(rate, t + 0.06); }
-    let node = s;
-    for (const [type, f] of [['highpass', o.hp], ['lowpass', o.lp]]) if (f) { const q = ctx.createBiquadFilter(); q.type = type; q.frequency.value = f; q.Q.value = 0.7; node.connect(q); node = q; }
-    g.gain.setValueAtTime(v, t);
-    if (o.dur) { const rel = Math.min(o.rel || 0.05, len * 0.8); g.gain.setValueAtTime(v, t + len - rel); g.gain.linearRampToValueAtTime(0, t + len); }
-    node.connect(g); g.connect(d); if (o.room) wet(g, o.room);
-    s.start(t, off); s.stop(t + len + 0.02); g.src = s;
-    return g;
+  // ---- finished mixes (made from recordings and synthesised layers by the site build) ----
+  const REC = {}, WET = {"carbine":0.22,"pistol":0.3,"breaker":0.4,"railer":0.5,"smg":0.14,"lmg":0.3,"lancer":0.4,"dash":0.3}, DUCK = {"carbine":[0.3,0.04],"smg":[0.08,0.012],"lmg":[0.3,0.05]};
+  PCM = PCM || readMixes();
+  for (const [name, takes] of Object.entries(INDEX)) {
+    const bufs = takes.map(([at, len, level]) => { const b = ctx.createBuffer(1, len, 44100), d = b.getChannelData(0); for (let i = 0; i < len; i++) d[i] = PCM[at + i] / 32767 * level; return b; });
+    let n = 0, ringing = null;
+    REC[name] = (d, t, o) => {
+      const s = ctx.createBufferSource(), g = gain(1);
+      if (DUCK[name]) { if (ringing) ringing.gain.setTargetAtTime(DUCK[name][0], t, DUCK[name][1]); ringing = g; }   // each shot pulls the last one's tail down
+      s.buffer = bufs[n++ % bufs.length]; s.playbackRate.value = ((o && o.rate) || 1) * (0.97 + Math.random() * 0.06);
+      s.connect(g); g.connect(d); if (WET[name]) wet(g, WET[name]);
+      s.start(t);
+    };
   }
-  // How much of the science-fiction layer is heard: 0 = the bare recording, 1 = as designed (the slider's middle), 2 = heavy.
-  const sci = () => Math.max(0, Math.min(1, G.settings.scifi ?? 0.5)) * 2;
-  // The "zing": the recording itself, heard through two narrow ringing filters that sweep from f0 to f1.
-  function zing(src, d, t, f0, f1, dur, q, v) {
-    const k = sci(); if (!k) return;
-    const g = ctx.createGain(); env(g, t, v * k, dur, 0.004); g.connect(d); wet(g, 0.25);
-    for (const m of [1, 1.5]) {
-      const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = q;
-      f.frequency.setValueAtTime(f0 * m, t); f.frequency.exponentialRampToValueAtTime(f1 * m, t + dur);
-      src.connect(f); f.connect(g);
-    }
-  }
-  // The "charge": the recording multiplied by a falling hum, which makes its tail buzz like a discharge.
-  function charge(src, d, t, f0, f1, dur, v) {
-    const k = sci(); if (!k) return;
-    const m = ctx.createGain(), o = ctx.createOscillator(), g = ctx.createGain();
-    m.gain.value = 0; o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); o.connect(m.gain);
-    env(g, t, v * k, dur, 0.02); src.connect(m); m.connect(g); g.connect(d); o.start(t); o.stop(t + dur + 0.05);
-  }
-  // A tone that belongs to the science-fiction layer (same arguments as osc, level scaled by the slider).
-  const tone = (d, type, f0, f1, dur, v, t, a) => { const k = sci(); if (k) osc(d, type, f0, f1, dur, v * k, t, a); };
-  let ringing = null;      // the last carbine shot still sounding: the next shot pulls its tail down, as in a real burst
-  let ringS = null, ringL = null;   // the same for the Hornet and the Bulwark
-  let puff = 0;            // which of the two dash recordings is next
-
-  // The same effects built on the recordings. Each takes (destination, start time, options); o.rate re-pitches it.
-  const REC = {
-    carbine: (d, t) => {
-      if (ringing) ringing.gain.setTargetAtTime(0.3, t, 0.04);
-      const g = smp(d, t, 'shot_ar', { v: 0.68, hp: 50, room: 0.22, drop: 0.22 }); ringing = g;
-      osc(d, 'sine', 200, 70, 0.08, 0.5, t, 0.002);
-      zing(g, d, t, 3600, 620, 0.13, 5, 6);
-      tone(d, 'sawtooth', 2100 * (0.9 + Math.random() * 0.2), 330, 0.06, 0.16, t, 0.001);                        // the coil arcing
-    },
-    pistol: (d, t) => {
-      const g = smp(d, t, 'shot_ar', { rate: 1.2, v: 0.62, hp: 90, dur: 0.62, rel: 0.3, room: 0.3, drop: 0.15 });
-      osc(d, 'sine', 210, 66, 0.1, 0.5, t, 0.002);
-      zing(g, d, t, 4800, 1200, 0.08, 5, 4.5);
-      clack(d, t + 0.05, 3600, 0.1, 0.02);
-    },
-    breaker: (d, t) => {
-      const g = smp(d, t, 'shot_sg', { v: 0.9, room: 0.4, drop: 0.12 });
-      osc(d, 'sine', 135, 33, 0.34, 1.3, t, 0.002); osc(d, 'sine', 62, 30, 0.42, 0.5, t, 0.004);                   // weight under the recording
-      zing(g, d, t, 1700, 190, 0.3, 4, 5);
-      tone(d, 'sawtooth', 190, 46, 0.26, 0.3, t, 0.004);                                                        // a low electric growl
-    },
-    railer: (d, t) => {
-      const g = smp(d, t, 'shot_sg', { rate: 0.7, v: 0.78, room: 0.5, drop: 0.3 });
-      smp(d, t, 'shot_ar', { rate: 0.85, v: 0.42, hp: 400, dur: 0.5, rel: 0.3 });                                 // a sharper crack on top
-      osc(d, 'sine', 98, 25, 0.62, 1.0, t, 0.002); osc(d, 'sine', 150, 40, 0.3, 0.6, t, 0.002);
-      zing(g, d, t, 5200, 240, 0.45, 4, 7); charge(g, d, t + 0.03, 150, 48, 1.1, 0.4);
-      tone(d, 'sawtooth', 3400, 60, 0.42, 0.55, t, 0.001); tone(d, 'square', 1700, 110, 0.3, 0.18, t, 0.001);     // the discharge down the rails
-      tone(d, 'sine', 240, 1650, 0.85, 0.045, t + 0.28, 0.2); tone(d, 'triangle', 481, 3300, 0.85, 0.016, t + 0.28, 0.2);   // the capacitors refilling
-    },
-    smg: (d, t) => {
-      // the rifle recording played fast and high, each shot cutting the last one short: a tight, buzzing burst
-      if (ringS) { ringS.gain.setTargetAtTime(0.08, t, 0.012); ringS.src.stop(t + 0.12); }
-      const g = smp(d, t, 'shot_ar', { rate: 1.45, v: 0.5, hp: 150, room: 0.14, drop: 0.2, vary: 0.05 }); ringS = g;
-      osc(d, 'sine', 270, 110, 0.04, 0.3, t, 0.002);
-      zing(g, d, t, 5600, 1500, 0.055, 5, 4.5);
-      tone(d, 'square', 3100 * (0.92 + Math.random() * 0.16), 900, 0.03, 0.045, t, 0.001);
-    },
-    lmg: (d, t) => {
-      // the same recording slowed down, with weight under it and the belt stepping after each shot
-      if (ringL) ringL.gain.setTargetAtTime(0.3, t, 0.05);
-      const g = smp(d, t, 'shot_ar', { rate: 0.76, v: 0.8, hp: 40, room: 0.3, drop: 0.14 }); ringL = g;
-      osc(d, 'sine', 150, 46, 0.16, 0.9, t, 0.002); osc(d, 'sine', 78, 38, 0.2, 0.4, t, 0.004);
-      zing(g, d, t, 2300, 320, 0.2, 4, 5.5);
-      tone(d, 'sawtooth', 240, 70, 0.14, 0.2, t, 0.003);
-      clack(d, t + 0.07, 2100, 0.1, 0.02);
-    },
-    lancer: (d, t) => {
-      shot(d, t, { crack: [0.5, 1500, 0.04], body: [0.7, 1600, 190, 0.3], thump: [1.15, 155, 38, 0.38], tail: [0.2, 700, 1.0], drive: 3.5, room: 0.5 });
-      const g = smp(d, t + 0.01, 'dash2', { rate: 0.62, v: 0.75, room: 0.3 });                                   // the launch gas: the air burst, slowed down
-      zing(g, d, t + 0.02, 500, 2600, 0.5, 3, 12);                                                              // the motor lighting
-    },
-    dash: (d, t) => {
-      const g = smp(d, t, (puff++ & 1) ? 'dash2' : 'dash1', { v: 0.95, room: 0.3 });
-      osc(d, 'sine', 150, 36, 0.3, 1.1, t, 0.002); osc(d, 'sine', 84, 40, 0.22, 0.5, t, 0.004); nz(d, 0.02, 0.4, 'highpass', 2200, 2200, 0.7, t, 0.0008);     // the kick
-      zing(g, d, t + 0.02, 420, 3000, 0.42, 3, 4.5);                                                             // thrusters winding up
-      tone(d, 'sawtooth', 84, 300, 0.2, 0.35, t, 0.01);
-    },
-    magOut: (d, t, o) => { smp(d, t, 'mag_out', { rate: o.rate, v: 0.44, hp: 160 }); },
-    magIn: (d, t, o) => {
-      const r = o.rate || 1; smp(d, t, 'mag_in', { rate: r, v: 0.52, hp: 160 });
-      tone(d, 'sine', 520 * r, 1040 * r, 0.14, 0.04, t + 0.13 / r, 0.03); tone(d, 'triangle', 1040 * r, 2080 * r, 0.14, 0.013, t + 0.13 / r, 0.03);                                         // the gun reading the fresh magazine
-    },
-    boltBack: (d, t, o) => { smp(d, t, 'pump_back', { rate: 1.3 * (o.rate || 1), off: 0.06, v: 0.45, hp: 200 }); },
-    boltFwd: (d, t, o) => { smp(d, t, 'bolt', { rate: 0.95 * (o.rate || 1), off: 0.02, v: 0.55, hp: 160 }); },
-    slideFwd: (d, t) => { smp(d, t, 'bolt', { rate: 1.35, off: 0.02, dur: 0.4, rel: 0.2, v: 0.45, hp: 250 }); },
-    pumpBack: (d, t) => { smp(d, t + 0.015, 'pump_back', { v: 0.62, hp: 120 }); },
-    pumpFwd: (d, t) => { smp(d, t + 0.01, 'pump_fwd', { v: 0.68, hp: 120 }); },
-    shellIn: (d, t) => { smp(d, t, 'mag_in', { rate: 1.3, off: 0.07, dur: 0.2, rel: 0.1, v: 0.42, hp: 200 }); },
-    lanceLock: (d, t) => { smp(d, t, 'mag_in', { rate: 0.62, off: 0.06, v: 0.7 }); osc(d, 'sine', 125, 58, 0.14, 0.5, t + 0.07); },
-    coverUp: (d, t) => { smp(d, t, 'bolt', { rate: 1.15, off: 0.02, dur: 0.3, rel: 0.15, v: 0.4, hp: 250 }); },
-    coverDown: (d, t) => { smp(d, t, 'pump_fwd', { rate: 0.72, v: 0.7, hp: 90 }); osc(d, 'sine', 160, 64, 0.09, 0.45, t + 0.03); },
-  };
-  for (const [name, need] of Object.entries({ carbine: 'shot_ar', pistol: 'shot_ar', smg: 'shot_ar', lmg: 'shot_ar', coverUp: 'bolt', coverDown: 'pump_fwd', breaker: 'shot_sg', railer: 'shot_sg', lancer: 'dash2', dash: 'dash1', magOut: 'mag_out', magIn: 'mag_in',
-    boltBack: 'pump_back', boltFwd: 'bolt', slideFwd: 'bolt', pumpBack: 'pump_back', pumpFwd: 'pump_fwd', shellIn: 'mag_in', lanceLock: 'mag_in' })) if (!SMP[need] || (name === 'railer' && !SMP.shot_ar) || (name === 'dash' && !SMP.dash2)) delete REC[name];
 
   // ---- synthesised sound effects: each takes (destination, start time) ----
   const SOUNDS = {

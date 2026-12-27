@@ -215,6 +215,7 @@ function mountSettings(root) {
   };
   slider('Mouse sensitivity', 'sens', 0.3, 3, 0.05, (v) => v.toFixed(2));
   slider('Volume', 'vol', 0, 1, 0.05, (v) => Math.round(v * 100), () => A.setVol(S.vol));
+  choice('Gun sounds', 'guns', [['rec', 'Recorded'], ['synth', 'Synthesised']], () => { A.resume(); A.play('carbine'); });
   slider('Field of view', 'fov', 60, 100, 1, (v) => v, resize);
   choice('Difficulty', 'diff', [['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']]);
   choice('Graphics', 'fx', [['ultra', 'Ultra'], ['high', 'High'], ['low', 'Fast']], resize);
