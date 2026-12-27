@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ringfall</title>
+<meta name="claude:search" content="Ringfall is a first-person sci-fi shooter that runs in the browser. You fight rogue maintenance machines through a derelict orbital mining station across two missions with five animated weapons that reload and aim down sights, door passes, a boss, a low-gravity walk across the outer hull and a hold-out finale. Stylised 3D with glowing trim in dark teal, bone white and coral. An original FPS game, arena shooter, boomer shooter.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --hull: #0d2226; --deep: #06181b; --bone: #e8e2d0; --coral: #ff5a3c; --mint: #5ef2d0; color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; height: 100%; background: var(--deep); color: var(--bone); overflow: hidden; }
+body { font: 16px/1.45 "Chakra Petch", "Trebuchet MS", "Segoe UI", sans-serif; user-select: none; -webkit-user-select: none; }
+#app { position: fixed; inset: 0; overflow: hidden; }
+#view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+button { font: inherit; color: inherit; cursor: pointer; }
+[hidden] { display: none !important; }
+
+/* ---- HUD ---- */
+#hud { position: absolute; inset: 0; pointer-events: none; text-shadow: 0 1px 3px #000c; }
+#cross { --gap: 10px; position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+#cross i { position: absolute; background: var(--bone); box-shadow: 0 0 2px #000; }
+#cross i:nth-child(1) { width: 2px; height: 8px; left: -1px; top: calc(-8px - var(--gap) / 2); }
+#cross i:nth-child(2) { width: 2px; height: 8px; left: -1px; top: calc(var(--gap) / 2); }
+#cross i:nth-child(3) { width: 8px; height: 2px; top: -1px; left: calc(-8px - var(--gap) / 2); }
+#cross i:nth-child(4) { width: 8px; height: 2px; top: -1px; left: calc(var(--gap) / 2); }
+#cross i:nth-child(5) { width: 2px; height: 2px; left: -1px; top: -1px; background: var(--mint); }
+#hitm { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px; opacity: 0;
+  background: linear-gradient(45deg, transparent 46%, var(--bone) 46% 54%, transparent 54%), linear-gradient(-45deg, transparent 46%, var(--bone) 46% 54%, transparent 54%);
+  -webkit-mask: radial-gradient(circle, transparent 5px, #000 6px); mask: radial-gradient(circle, transparent 5px, #000 6px); }
+#hitm.block { background: linear-gradient(45deg, transparent 46%, #7fd0ff 46% 54%, transparent 54%), linear-gradient(-45deg, transparent 46%, #7fd0ff 46% 54%, transparent 54%); transform: rotate(45deg); }
+#hitm.crit { background: linear-gradient(45deg, transparent 44%, var(--coral) 44% 56%, transparent 56%), linear-gradient(-45deg, transparent 44%, var(--coral) 44% 56%, transparent 56%); transform: scale(1.3); }
+#dmg { position: absolute; inset: 0; opacity: 0; }
+#dmg.hp { background: radial-gradient(ellipse at center, transparent 45%, #ff3a2499 100%); }
+#dmg.sh { background: radial-gradient(ellipse at center, transparent 55%, #35e0ff66 100%); }
+#low { position: absolute; inset: 0; opacity: 0; transition: opacity .4s; background: radial-gradient(ellipse at center, transparent 50%, #b3140a77 100%); animation: throb 1s infinite alternate; }
+@keyframes throb { from { filter: brightness(.6); } to { filter: brightness(1.3); } }
+#dmgDir { position: absolute; left: 50%; top: 50%; width: 220px; height: 220px; margin: -110px; opacity: 0; }
+#dmgDir::before { content: ""; position: absolute; left: 50%; top: 0; width: 70px; height: 12px; margin-left: -35px; background: var(--coral); border-radius: 50% 50% 0 0 / 100% 100% 0 0; box-shadow: 0 0 14px var(--coral); }
+
+.panel { position: absolute; background: linear-gradient(#06181bcc, #06181b99); border: 1px solid #5ef2d040; padding: 10px 14px; }
+#objective { left: 18px; top: 18px; max-width: min(440px, 52vw); border-left: 3px solid var(--mint); }
+#objective small { display: block; font-size: 13px; color: var(--mint); letter-spacing: 0; }
+#objText { font-size: 18px; font-weight: 600; }
+#objective.ping { animation: ping .9s; }
+@keyframes ping { 0% { background: #5ef2d055; } 100% { } }
+#comms { position: absolute; left: 18px; top: 92px; width: min(440px, 52vw); }
+#comms p { margin: 0 0 6px; padding: 6px 12px; font-size: 14px; background: #06181bb8; border-left: 3px solid var(--coral); }
+#comms b { color: var(--coral); font-weight: 700; margin-right: 4px; }
+#comms p.foe { border-left-color: #ffb347; background: #1c0d06d0; letter-spacing: 0.05em; }
+#comms p.foe b { color: #ffb347; }
+#map { position: absolute; right: 18px; top: 18px; width: 168px; height: 168px; }
+#boss { position: absolute; left: 50%; top: 22px; width: min(46vw, 520px); transform: translateX(-50%); text-align: center; }
+#boss span { font-weight: 700; font-size: 15px; color: var(--coral); }
+#boss div { height: 12px; margin-top: 4px; background: #06181bcc; border: 1px solid #ff5a3c88; }
+#bossBar { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #ff5a3c, #ffb347); }
+
+#vitals { left: 18px; bottom: 18px; width: min(300px, 44vw); }
+.bar { display: flex; align-items: center; gap: 10px; }
+.bar + .bar { margin-top: 6px; }
+.bar b { width: 46px; font-size: 26px; font-weight: 700; line-height: 1; text-align: right; }
+.bar div { flex: 1; height: 12px; background: #ffffff18; }
+.bar i { display: block; height: 100%; width: 100%; transition: width .12s; }
+#shBar { background: #35e0ff; box-shadow: 0 0 8px #35e0ff88; }
+#hpBar { background: var(--bone); }
+.bar small { width: 52px; font-size: 13px; color: #e8e2d0b0; }
+#dashRow { margin-top: 8px; display: flex; align-items: center; gap: 10px; font-size: 13px; color: #e8e2d0b0; }
+#dashRow div { flex: 1; height: 4px; background: #ffffff18; }
+#dashBar { display: block; height: 100%; background: #e8e2d090; }
+#dashRow.ready #dashBar { background: var(--mint); }
+#keys { position: absolute; left: 18px; bottom: 132px; display: flex; gap: 8px; }
+#keys i { width: 26px; height: 36px; border-radius: 3px; border: 2px solid #fff8; }
+#keys .kb { background: #3aa0ff; box-shadow: 0 0 12px #3aa0ff; } #keys .kr { background: #ff4444; box-shadow: 0 0 12px #ff4444; } #keys .kg { background: #ffc94a; box-shadow: 0 0 12px #ffc94a; }
+#env { position: absolute; left: 18px; bottom: 178px; padding: 3px 10px; font-size: 13px; font-weight: 600; color: #ffb347; background: #06181bb8; border-left: 3px solid #ffb347; }
+
+#weapon { right: 18px; bottom: 18px; text-align: right; min-width: 190px; }
+#ammoN { font-size: 46px; font-weight: 700; line-height: 1; }
+#ammoN.out, #ammoR.out { color: var(--coral); }
+#ammoR { font-size: 22px; font-weight: 600; color: #e8e2d0b0; margin-left: 6px; }
+#ammoR::before { content: '/ '; color: #e8e2d060; }
+#rld { position: absolute; left: 50%; top: calc(50% + 46px); transform: translateX(-50%); font-size: 14px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--bone); text-shadow: 0 0 4px #000; opacity: 0; transition: opacity .15s; }
+#cross { transition: opacity .1s; }
+/* scope pictures: a round eyepiece for the Railer, a boxed launcher sight for the Lancer */
+#scope { position: absolute; inset: 0; pointer-events: none; }
+#scope::before, #scope::after { content: ''; position: absolute; left: 50%; top: 50%; }
+#scope.railer { --r: 43vh; background: radial-gradient(circle at 50% 50%, transparent 0, transparent var(--r), #ff5fa830 calc(var(--r) + 0.4vh), #020304 calc(var(--r) + 1.4vh), #000 100%); }
+#scope.railer::before { width: 88vh; height: 1px; margin: 0 0 0 -44vh; background: linear-gradient(90deg, #000 0, #000 42%, transparent 42%, transparent 49.4%, #ff5fa8 49.4%, #ff5fa8 50.6%, transparent 50.6%, transparent 58%, #000 58%); box-shadow: 0 0 0 0.5px #0008; }
+#scope.railer::after { width: 1px; height: 88vh; margin: -44vh 0 0 0; background: linear-gradient(180deg, transparent 0, transparent 49.4%, #ff5fa8 49.4%, #ff5fa8 50.6%, transparent 50.6%, transparent 58%, #000 58%); }
+#scope.lancer { background: radial-gradient(ellipse 80vh 49vh at 50% 50%, transparent 0, transparent 92%, #ffb84a40 94%, #06080a 100%); }
+#scope.lancer::before { width: 15vh; height: 15vh; margin: -7.5vh 0 0 -7.5vh; border: 2px solid #ffb84ac0; border-radius: 3px; clip-path: polygon(0 0, 30% 0, 30% 12%, 70% 12%, 70% 0, 100% 0, 100% 30%, 88% 30%, 88% 70%, 100% 70%, 100% 100%, 70% 100%, 70% 88%, 30% 88%, 30% 100%, 0 100%, 0 70%, 12% 70%, 12% 30%, 0 30%); box-sizing: border-box; }
+#scope.lancer::after { width: 4px; height: 4px; margin: -2px 0 0 -2px; background: #ffb84a; border-radius: 50%; box-shadow: 0 9vh 0 -1px #ffb84a90, 0 14vh 0 -1px #ffb84a70, 0 19vh 0 -1px #ffb84a50; }
+#wName { font-size: 14px; color: var(--mint); }
+#slots { display: flex; gap: 6px; justify-content: flex-end; margin-top: 8px; }
+#slots i { font-style: normal; font-size: 13px; width: 26px; height: 22px; line-height: 20px; text-align: center; border: 1px solid #e8e2d030; color: #e8e2d040; }
+#slots i.own { color: var(--bone); border-color: #e8e2d080; }
+#slots i.cur { background: var(--mint); color: var(--deep); border-color: var(--mint); font-weight: 700; text-shadow: none; }
+#toast { position: absolute; left: 50%; top: 64%; transform: translateX(-50%); padding: 6px 16px; font-size: 17px; font-weight: 600; background: #06181bcc; border: 1px solid #5ef2d060; opacity: 0; transition: opacity .25s; white-space: nowrap; }
+#hint { position: absolute; left: 50%; top: 200px; max-width: 80vw; text-align: center; transform: translateX(-50%); font-size: 14px; color: #e8e2d0c0; background: #06181bcc; padding: 4px 12px; }
+
+/* ---- menus ---- */
+.overlay { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: clamp(20px, 6vw, 84px); overflow-y: auto; }
+#menu { background: linear-gradient(90deg, #06181bf2 0%, #06181bb0 42%, #06181b00 78%), linear-gradient(0deg, #06181bcc 0%, #06181b00 34%); }
+#pause, #dead, #win { background: #06181bd9; align-items: center; text-align: center; }
+h1 { margin: 0; font-size: clamp(54px, 11vw, 150px); line-height: .9; font-weight: 700; color: var(--bone); letter-spacing: 0; }
+h2 { margin: 0 0 6px; font-size: clamp(32px, 6vw, 60px); line-height: 1.05; font-weight: 700; }
+#dead h2 { color: var(--coral); }
+.kicker { margin: 0 0 10px; font-size: 17px; font-weight: 600; color: var(--coral); }
+.lede { max-width: 30em; margin: 18px 0 26px; font-size: 18px; color: #e8e2d0e0; }
+.btns { display: flex; flex-wrap: wrap; gap: 12px; }
+#pause .btns, #dead .btns, #win .btns { justify-content: center; }
+.btn { min-height: 48px; padding: 10px 26px; font-size: 18px; font-weight: 700; border: 2px solid #e8e2d070; background: #06181bb0; }
+.btn:hover, .btn:focus-visible { border-color: var(--mint); color: var(--mint); outline: none; }
+.btn.go { background: var(--coral); border-color: var(--coral); color: #1a0803; }
+.btn.go:hover, .btn.go:focus-visible { background: var(--bone); border-color: var(--bone); color: #1a0803; }
+.keys { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 30px 0 0; padding: 0; list-style: none; font-size: 15px; color: #e8e2d0c8; max-width: 46em; }
+.keys kbd { font: inherit; font-weight: 700; color: var(--bone); padding: 1px 7px; border: 1px solid #e8e2d060; border-radius: 3px; margin-right: 5px; background: #06181b90; }
+.settings { display: grid; grid-template-columns: auto minmax(0, 220px) 3em; gap: 10px 14px; align-items: center; margin: 22px 0; max-width: 460px; text-align: left; font-size: 15px; }
+.settings input[type=range] { width: 100%; accent-color: var(--mint); height: 28px; }
+.settings output { font-weight: 700; color: var(--mint); }
+.seg { display: flex; grid-column: 2 / 4; }
+.seg button { flex: 1; min-height: 36px; border: 1px solid #e8e2d060; background: none; font-size: 15px; }
+.seg button.on { background: var(--mint); border-color: var(--mint); color: var(--deep); font-weight: 700; }
+.stats { display: grid; grid-template-columns: repeat(5, auto); gap: 4px 34px; margin: 18px 0 26px; }
+.stats b { display: block; font-size: 34px; line-height: 1.1; color: var(--mint); }
+.stats span { font-size: 14px; color: #e8e2d0b0; }
+.note { margin: 16px 0 0; font-size: 14px; color: #e8e2d0a0; max-width: 36em; }
+#loading { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 20px; font-size: 15px; color: var(--mint); }
+@media (max-width: 640px) { #map { width: 112px; height: 112px; } #comms { top: 86px; } .stats { grid-template-columns: repeat(2, auto); } #weapon { min-width: 0; } #ammoN { font-size: 34px; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="view"></canvas>
+
+  <div id="hud" hidden>
+    <div id="dmg"></div><div id="low"></div><div id="dmgDir"></div>
+    <div id="scope" hidden></div>
+    <div id="cross"><i></i><i></i><i></i><i></i><i></i></div><div id="hitm"></div><div id="rld"></div>
+    <div id="objective" class="panel"><small>Objective</small><span id="objText"></span></div>
+    <div id="comms"></div>
+    <canvas id="map" width="168" height="168"></canvas>
+    <div id="boss" hidden><span id="bossName"></span><div><i id="bossBar"></i></div></div>
+    <div id="keys"></div>
+    <div id="env" hidden>Vacuum: low gravity</div>
+    <div id="vitals" class="panel">
+      <div class="bar"><b id="shN">50</b><div><i id="shBar"></i></div><small>Shield</small></div>
+      <div class="bar"><b id="hpN">100</b><div><i id="hpBar"></i></div><small>Health</small></div>
+      <div id="dashRow"><span>Dash</span><div><i id="dashBar"></i></div></div>
+    </div>
+    <div id="weapon" class="panel">
+      <div><span id="ammoN">12</span><span id="ammoR">∞</span></div><div id="wName">P-9 SIDEARM</div>
+      <div id="slots"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i></div>
+    </div>
+    <div id="toast"></div>
+    <div id="hint" hidden>Mouse capture is off here. Hold the right mouse button and drag to look, or use the arrow keys. Press F to aim down sights.</div>
+  </div>
+
+  <section id="menu" class="overlay" hidden>
+    <p class="kicker">Three missions. Seven weapons. One very quiet station.</p>
+    <h1>RINGFALL</h1>
+    <p class="lede">The Kepler Halo mining ring stopped answering eleven days ago. You are the breach marshal sent to find out why. The foundry machines are still working. They are not mining.</p>
+    <div class="btns"><button class="btn go" id="btnPlay">Mission 1: Cold Dock</button><button class="btn" id="btnPlay2">Mission 2: Ring Core</button><button class="btn" id="btnPlay3">Mission 3: Last Shift</button><button class="btn" id="btnSet">Settings</button></div>
+    <div id="menuSettings" hidden></div>
+    <ul class="keys">
+      <li><kbd>W A S D</kbd>move</li><li><kbd>Mouse</kbd>look and fire</li><li><kbd>Right mouse</kbd> or <kbd>F</kbd> aim down sights</li><li><kbd>R</kbd>reload</li><li><kbd>Space</kbd>jump</li><li><kbd>Shift</kbd>dash</li><li><kbd>V</kbd>kick</li>
+      <li><kbd>1 to 7</kbd> or wheel: weapons</li><li><kbd>Esc</kbd>pause</li>
+    </ul>
+    <p class="note" id="bestLine"></p>
+  </section>
+
+  <section id="pause" class="overlay" hidden>
+    <h2>Paused</h2>
+    <div id="pauseSettings"></div>
+    <div class="btns"><button class="btn go" id="btnResume">Resume</button><button class="btn" id="btnRestart">Restart mission</button><button class="btn" id="btnQuit">Quit to menu</button></div>
+  </section>
+
+  <section id="dead" class="overlay" hidden>
+    <h2>Signal lost</h2>
+    <p class="lede" style="margin:8px auto 22px">VESPER pulls you back to the last checkpoint. What you destroyed stays destroyed.</p>
+    <div class="btns"><button class="btn go" id="btnRespawn">Redeploy</button></div>
+  </section>
+
+  <section id="win" class="overlay" hidden>
+    <p class="kicker" id="winKicker"></p>
+    <h2 id="winTitle"></h2>
+    <div class="stats" id="winStats"></div>
+    <div class="btns"><button class="btn go" id="btnNext">Continue</button><button class="btn" id="btnAgain">Play again</button><button class="btn" id="btnMenu">Menu</button></div>
+    <p class="note" id="winNote"></p>
+  </section>
+
+  <div id="loading">Building the station</div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
