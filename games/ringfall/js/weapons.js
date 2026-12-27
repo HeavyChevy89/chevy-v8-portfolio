@@ -447,12 +447,12 @@ function fire(w) {
   G.stats.shots++;
   A.play(w.id);
   G.shake = Math.min(1, G.shake + w.kick * 0.04);
-  P.pitch = Math.min(1.5, P.pitch + w.kick * 0.004);
 
   const sy = Math.sin(P.yaw), cy = Math.cos(P.yaw), sp = Math.sin(P.pitch), cp = Math.cos(P.pitch);
   const fx = -sy * cp, fy = sp, fz = -cy * cp;            // forward
   const rx = cy, rz = -sy;                                // right
   const ux = sy * sp, uy = cp, uz = cy * sp;              // up
+  P.pitch = Math.min(1.5, P.pitch + w.kick * 0.004);      // the muzzle climbs only after the shot has left along the sight line
   eye.x = P.x; eye.y = P.y + P.eye + P.eyeOff; eye.z = P.z;
   const mr = 0.2 * (1 - e), md = 0.14 - 0.09 * e;         // the muzzle: low and to the right from the hip, close under the eye when aimed
   const mx = eye.x + fx * 0.55 + rx * mr - ux * md, my = eye.y + fy * 0.55 - uy * md, mz = eye.z + fz * 0.55 + rz * mr - uz * md;
