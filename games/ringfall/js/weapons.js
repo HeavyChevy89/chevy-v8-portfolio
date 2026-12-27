@@ -43,12 +43,14 @@ export const WEAPONS = [
 // found and from weakest to strongest. A gun's place in WEAPONS is its fixed identity (pickups w1..w6 and the
 // per-gun code use it); only this list decides the order the player sees.
 // 1 Sidearm, 2 Hornet, 3 Breaker, 4 Arc Carbine, 5 Bulwark, 6 Railer, 7 Lancer.
+// The Lancer: few lances, each one a room-clearer. A direct hit takes both figures.
+export const LANCE = { dmg: 220, blast: 240, radius: 6 };
 export const SLOTS = [0, 5, 1, 2, 6, 4, 3];
 export const SLOT_OF = SLOTS.map((_, k) => SLOTS.indexOf(k));
 export const GUN_OF = { shells: 1, cells: 2, rockets: 3, slugs: 4, rounds: 5, belt: 6 };   // the gun each kind of ammunition feeds
-export const AMMO_MAX = { shells: 40, cells: 240, rockets: 20, slugs: 12, rounds: 315, belt: 225 };
-export const AMMO_PICK = { shells: 8, cells: 40, rockets: 4, slugs: 3, rounds: 45, belt: 40 };      // what an ammo pickup gives
-export const AMMO_WITH_GUN = { shells: 16, cells: 80, rockets: 6, slugs: 5, rounds: 135, belt: 150 }; // what a new gun comes loaded with
+export const AMMO_MAX = { shells: 40, cells: 240, rockets: 5, slugs: 12, rounds: 315, belt: 225 };
+export const AMMO_PICK = { shells: 8, cells: 40, rockets: 1, slugs: 3, rounds: 45, belt: 40 };      // what an ammo pickup gives
+export const AMMO_WITH_GUN = { shells: 16, cells: 80, rockets: 3, slugs: 5, rounds: 135, belt: 150 }; // what a new gun comes loaded with
 
 const vm = {
   root: null, models: [], kick: 0, sw: 0, next: -1, cd: 0, flash: null, flashT: 0, light: null, swayX: 0, swayY: 0,
@@ -469,7 +471,7 @@ function fire(w) {
     const far = L.raycast(eye.x, eye.y, eye.z, fx, fy, fz, 80);
     const tx = far.x - mx, ty = far.y - my, tz = far.z - mz, tl = Math.hypot(tx, ty, tz) || 1;
     const use = far.t > 2.5;
-    spawnProjectile({ x: mx, y: my, z: mz, dx: use ? tx / tl : fx, dy: use ? ty / tl : fy, dz: use ? tz / tl : fz, speed: 34, r: 0.16, dmg: 60, team: 'p', col: c, splash: 4.4, splashDmg: 80 });
+    spawnProjectile({ x: mx, y: my, z: mz, dx: use ? tx / tl : fx, dy: use ? ty / tl : fy, dz: use ? tz / tl : fz, speed: 34, r: 0.16, dmg: LANCE.dmg, team: 'p', col: c, splash: LANCE.radius, splashDmg: LANCE.blast });
     // backblast out of the rear of the tube
     const bx = eye.x - fx * 0.7 + rx * mr, by = eye.y - fy * 0.7 - 0.1, bz = eye.z - fz * 0.7 + rz * mr;
     FX.burst(bx, by, bz, 14, 5, 0.9, 0.7, 0.5, 0.3, 0.5, 0); FX.flash(bx, by, bz, 1, 0.7, 0.4, 30, 0.2);

@@ -133,7 +133,7 @@ export function buildMission2() {
   L.decor.push({ kind: 'spire', x: 106, z: 100, h: 12 }, { kind: 'console', x: 106, z: 95.3 });
   for (const [x, z] of [[44.6, 41.6], [61.4, 41.6], [44.6, 58.4], [61.4, 58.4]]) sp('barrel', x, z);
   pk('hp', 44.6, 45); pk('hp', 61.4, 45); pk('hp', 44.6, 54); pk('hp', 61.4, 54); pk('hpL', 48, 58.4); pk('hpL', 58, 58.4);
-  pk('cells', 50, 42); pk('cells', 56, 42); pk('shells', 44.6, 52); pk('shells', 61.4, 47.5); pk('rockets', 61.4, 52); pk('rockets', 44.6, 47.5);
+  pk('cells', 50, 42); pk('cells', 56, 42); pk('shells', 44.6, 52); pk('shells', 61.4, 47.5); pk('rockets', 61.4, 52); pk('rounds', 44.6, 47.5);
   pk('slugs', 50.5, 51.5); pk('slugs', 55.5, 51.5); pk('belt', 46, 46.5); pk('belt', 60, 46.5); pk('rounds', 53, 57);
   trig('relay', 51, 41, 54, 43);
   trig('purge', 52, 47, 53, 48, true);

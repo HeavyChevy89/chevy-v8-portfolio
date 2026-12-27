@@ -77,7 +77,7 @@ function onEnemyKilled(e) {
   if (Math.random() < chance) {
     const opts = [];
     if (P.hp < 60) opts.push('hp', 'hp');
-    if (P.has[1]) opts.push('shells'); if (P.has[2]) opts.push('cells', 'cells'); if (P.has[3] && Math.random() < 0.4) opts.push('rockets');
+    if (P.has[1]) opts.push('shells'); if (P.has[2]) opts.push('cells', 'cells'); if (P.has[3] && P.ammo.rockets < 2 && Math.random() < 0.12) opts.push('rockets');
     if (P.has[4] && (e.type === 'warden' || Math.random() < 0.25)) opts.push('slugs');
     if (P.has[5]) opts.push('rounds'); if (P.has[6]) opts.push('belt');
     if (!opts.length) opts.push('hp');
@@ -91,7 +91,7 @@ function onEnemyKilled(e) {
 // ---- pickups ---------------------------------------------------------------------
 const PICK = {
   hp: { col: 0x6dff9c, text: '+20 health' }, hpL: { col: 0x6dff9c, text: '+50 health' },
-  shells: { col: 0xffb347, text: '+8 shells' }, cells: { col: 0x55d8ff, text: '+40 cells' }, rockets: { col: 0xa07bff, text: '+4 lances' }, slugs: { col: 0xff5fa8, text: '+3 rail slugs' },
+  shells: { col: 0xffb347, text: '+8 shells' }, cells: { col: 0x55d8ff, text: '+40 cells' }, rockets: { col: 0xa07bff, text: '+1 lance' }, slugs: { col: 0xff5fa8, text: '+3 rail slugs' },
   rounds: { col: 0xd8ff5a, text: '+45 Hornet rounds' }, belt: { col: 0xff6a3a, text: '+40 belt' },
   w1: { col: 0xffb347, text: 'BREAKER acquired' }, w2: { col: 0x55d8ff, text: 'ARC CARBINE acquired' }, w3: { col: 0xa07bff, text: 'LANCER acquired' }, w4: { col: 0xff5fa8, text: 'RAILER acquired' }, w5: { col: 0xd8ff5a, text: 'HORNET acquired' }, w6: { col: 0xff6a3a, text: 'BULWARK acquired' },
   keyBlue: { col: 0x3aa0ff, text: 'Blue pass' }, keyRed: { col: 0xff4444, text: 'Lift pass' }, keyGold: { col: 0xffc94a, text: 'Relay pass' },
@@ -161,6 +161,8 @@ export function updatePickups(dt) {
     const p = G.pickups[k];
     p.t += dt;
     // ammunition for a gun the player does not carry stays out of sight until they find the gun
+    // a gun the player already carries is never offered again: its pickup turns into ammunition for it
+    if (p.type[0] === 'w' && P.has[+p.type[1]]) { G.scene.remove(p.g); G.pickups.splice(k, 1); addPickup(WEAPONS[+p.type[1]].ammo, p.x, p.z); continue; }
     const gun = GUN_OF[p.type];
     if (gun !== undefined) { const own = P.has[gun]; if (p.g.visible !== own) p.g.visible = own; if (!own) continue; }
     p.item.position.y = 0.75 + Math.sin(p.t * 2) * 0.1; p.item.rotation.y = p.t * 1.4;
@@ -212,7 +214,7 @@ export function respawn() {
   P.hp = P.maxHp; P.shield = P.maxShield; P.dead = false; P.grounded = true; P.eyeOff = 0; P.sinceHurt = 99; P.safe = null;
   if (P.has[1]) P.ammo.shells = Math.max(P.ammo.shells, 12);
   if (P.has[2]) P.ammo.cells = Math.max(P.ammo.cells, 80);
-  if (P.has[3]) P.ammo.rockets = Math.max(P.ammo.rockets, 4);
+  if (P.has[3]) P.ammo.rockets = Math.max(P.ammo.rockets, 1);
   if (P.has[4]) P.ammo.slugs = Math.max(P.ammo.slugs, 3);
   if (P.has[5]) P.ammo.rounds = Math.max(P.ammo.rounds, 90);
   if (P.has[6]) P.ammo.belt = Math.max(P.ammo.belt, 75);

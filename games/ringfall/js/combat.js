@@ -121,7 +121,7 @@ export function explode(x, y, z, radius, dmg, byPlayer) {
   const P = G.player;
   const pd = Math.hypot(P.x - x, P.y + 0.9 - y, P.z - z);
   G.shake = Math.min(1.2, G.shake + Math.max(0, 0.9 - pd / 18));
-  if (pd < radius) damagePlayer(dmg * (1 - pd / radius) * (byPlayer ? 0.3 : 1), x, z);
+  if (pd < radius) damagePlayer(dmg * (1 - pd / radius) * (byPlayer ? 0.2 : 1), x, z);
   for (const e of G.enemies.slice()) {
     if (e.dead) continue;
     const d = Math.hypot(e.x - x, e.y + e.def.spheres[0].y - y, e.z - z) - e.radius;
